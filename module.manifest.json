@@ -3,7 +3,7 @@
   "moduleId": "digital.modula.vault-notes",
   "name": "Vault Notes",
   "description": "Offline-capable Vault Notes core with governed extension points and no embedded optional add-ons.",
-  "version": "2.1.0-rc.5",
+  "version": "2.1.0-rc.6",
   "publisher": {
     "publisherId": "modula",
     "displayName": "Modula",
@@ -14,8 +14,8 @@
     "repository": "modula-mod/modula-vault-notes",
     "commit": "6471879aaf0fd1f0fd030453a04de18edec84199",
     "manifestPath": "module.manifest.json",
-    "releaseTag": "vault-notes-v2.1.0-rc.5",
-    "releaseAssetName": "modula-vault-notes-2.1.0-rc.5.tgz"
+    "releaseTag": "vault-notes-v2.1.0-rc.6",
+    "releaseAssetName": "modula-vault-notes-2.1.0-rc.6.tgz"
   },
   "license": {
     "status": "firstParty",
@@ -583,8 +583,8 @@
         ],
         "source": {
           "provider": "github-release",
-          "tag": "vault-notes-v2.1.0-rc.5",
-          "asset": "modula-vault-notes-2.1.0-rc.5.tgz"
+          "tag": "vault-notes-v2.1.0-rc.6",
+          "asset": "modula-vault-notes-2.1.0-rc.6.tgz"
         }
       }
     },
@@ -666,7 +666,7 @@
     "marketplace": "2.1.0"
   },
   "extensionProduct": {
-    "version": "2.1.0-rc.5",
+    "version": "2.1.0-rc.6",
     "kind": "module",
     "targets": [],
     "extensionPoints": [
