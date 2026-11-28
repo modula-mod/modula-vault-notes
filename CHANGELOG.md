@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0-rc.6 — re-issue of the rc.5 re-cut (unsigned, unpublished)
+
+- Re-issues the 2.1.0-rc.5 candidate (PR #23, source 6471879a) as 2.1.0-rc.6. The version string 2.1.0-rc.5 is claimed by two different sources (worktree a945e5b and PR #23 2e4f457), so rc.5 is superseded; it was never published.
+- Binds `modula.module.json` `release.checksum` to the canonical Greenfield manifest checksum. It was an all-zero placeholder in every release, including 2.0.2.
+- Recomputes the Greenfield manifest checksum after the version bump.
+- Builds against the product-ui vault-compat surface (record.toggle, media actions, record revisions). That surface is not yet in mainline MPS 1.0.
+
 ## 2.1.0-rc.5 — integration candidate, not published
 
 - Renders the `shareNote` action in the note's More menu and binds it to the open note (`recordIdBinding: note`). Sharing still depends on the host's `share.native@1` support.
