@@ -24,7 +24,7 @@
   },
   "source": {
     "repository": "modula-mod/modula-vault-notes",
-    "commit": "136c52421aef2b1a2e0360fc1db0cbbd4424863a",
+    "commit": "4b3995a1e34b453bf229b171fdbc8c1d0127169d",
     "manifestPath": "modula.product.json",
     "provider": "github"
   },
@@ -40,10 +40,10 @@
     "notes": "Vault Notes 2.1.0-rc.6 renders Share on the open note, makes restore the Trash row action, and states host filter limits on the Folder, Tag, History, and Saved Searches screens. Signed QA and founder visual review remain required before stable release.",
     "builder": "modula-product-release",
     "provenance": {
-      "manifestSha256": "43a1274edcdf98b27ca96c5b159dd0b6d5f140c42eab195490dbbc4d1c5031d3",
+      "manifestSha256": "e146f84e6a07199daba6a633a2a5d313f3f5c222f6a647993beca5a16e130c21",
       "frontendSha256": "9761038498c8c73651f9878ca5cb94069cd10fb16eef3fb245ef5b3bd92aff33",
-      "sourceCommit": "136c52421aef2b1a2e0360fc1db0cbbd4424863a",
-      "frontendCommit": "136c52421aef2b1a2e0360fc1db0cbbd4424863a"
+      "sourceCommit": "4b3995a1e34b453bf229b171fdbc8c1d0127169d",
+      "frontendCommit": "4b3995a1e34b453bf229b171fdbc8c1d0127169d"
     }
   },
   "security": {
