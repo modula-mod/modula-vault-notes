@@ -5,7 +5,10 @@ import {join, resolve} from 'node:path'
 import {inspectPackedRelease, verifyPackedRelease, verifyReleaseTree} from './release-integrity.mjs'
 
 const root = process.cwd()
-const releaseDir = join(root, 'release')
+// Release artifacts live outside the module tree so the validator
+// (which measures the whole tree against the 10 MiB package limit) is not
+// broken by the packer's own output. Override with MODULA_RELEASE_DIR.
+const releaseDir = resolve(process.env.MODULA_RELEASE_DIR ?? join(root, '..', 'vault-notes-releases'))
 mkdirSync(releaseDir, {recursive: true})
 
 execFileSync('pnpm', ['build'], {cwd: root, stdio: 'inherit'})

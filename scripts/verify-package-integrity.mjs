@@ -5,8 +5,9 @@ import {verifyPackedRelease} from './release-integrity.mjs'
 
 const root = process.cwd()
 const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
-const archivePath = resolve(root, process.argv[2] ?? `release/modula-vault-notes-${version}.tgz`)
-const provenancePath = resolve(root, process.argv[3] ?? `release/vault-notes-v${version}.provenance.json`)
+const releaseDir = resolve(process.env.MODULA_RELEASE_DIR ?? join(root, '..', 'vault-notes-releases'))
+const archivePath = resolve(process.argv[2] ?? join(releaseDir, `modula-vault-notes-${version}.tgz`))
+const provenancePath = resolve(process.argv[3] ?? join(releaseDir, `vault-notes-v${version}.provenance.json`))
 const provenance = JSON.parse(readFileSync(provenancePath, 'utf8'))
 const result = verifyPackedRelease({archivePath, provenance, root})
 

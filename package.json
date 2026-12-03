@@ -11,6 +11,7 @@
     "modula.module.json",
     "module.manifest.json",
     "assets",
+    "!assets/icon/icon-candidate.png",
     "AGENTS.md",
     "PRODUCT.md",
     "PRIVACY.md",

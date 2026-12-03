@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Vault Notes icon (SVG entry point).
+     Raster-backed: the artwork is the founder-confirmed final PNG icon
+     (assets/icon/icon-1024.png, SHA-256 77bf6a7d8f645bbbe3be540c794624fa0cf23934aef1b452b333bda9c36f22fd).
+     No vector source exists yet; replace this wrapper with true vector art
+     if one is produced. See docs/presentation/PROVENANCE.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <image xlink:href="icon/icon-1024.png" href="icon/icon-1024.png" x="0" y="0" width="1024" height="1024"/>
+</svg>
