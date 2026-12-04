@@ -1,6 +1,6 @@
 {
   "name": "@modula/vault-notes",
-  "version": "2.1.0-rc.4",
+  "version": "2.1.0-rc.6",
   "description": "Portable, relationship-aware Vault Notes flagship candidate for the generic Modula module platform.",
   "type": "module",
   "main": "./dist/index.js",
@@ -11,6 +11,7 @@
     "modula.module.json",
     "module.manifest.json",
     "assets",
+    "!assets/icon/icon-candidate.png",
     "AGENTS.md",
     "PRODUCT.md",
     "PRIVACY.md",

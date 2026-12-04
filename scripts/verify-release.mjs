@@ -4,6 +4,7 @@ import {execFileSync, spawnSync} from 'node:child_process'
 import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs'
 import {join} from 'node:path'
 import {validateModulaModuleManifest} from '@modula/module-validator'
+import {verifyReleaseTree} from './release-integrity.mjs'
 
 const root = process.cwd()
 const failures = []
@@ -20,6 +21,12 @@ const product = readJson('modula.product.json')
 const standard = readJson('modula.module.json')
 const greenfield = readJson('module.manifest.json')
 const version = packageJson.version
+try {
+  verifyReleaseTree({root})
+  pass('release manifests, canonical checksums, source bindings, and committed checkout integrity agree')
+} catch (error) {
+  fail(error instanceof Error ? error.message : String(error))
+}
 const validation = validateModulaModuleManifest(standard)
 check(validation.valid, `Standard 2.1 manifest validates${validation.valid ? '' : `: ${validation.issues.map(issue => `${issue.code} ${issue.path}`).join('; ')}`}`)
 

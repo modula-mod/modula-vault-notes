@@ -14,8 +14,9 @@
 - Founder-approved final branding: **yes** (recorded by commit
   `b60aaa883ed83da00c3e0cc9725fe818648aa966`)
 - Replaces the earlier `assets/icon/icon.svg` development placeholder.
+- `assets/icon.svg` is a raster-backed SVG entry point around this PNG (the Module Standard requires an `assets/icon.svg` file; no vector source exists yet). It displays this icon and must be replaced with true vector art if a vector source is produced.
 
-## `assets/cover/cover-candidate.png`
+## `assets/cover.png`
 
 - Status: **provisional 2.1 artwork candidate**
 - `developmentAsset: true`
@@ -27,6 +28,7 @@
 - Content: a floating folded ivory page with teal ink over a deep midnight field.
 - Founder-approved final branding: **no**
 - Replaces the earlier `assets/cover/cover.jpg` generated cover for this candidate.
+- Moved to the canonical `assets/cover.png` path (Module Standard required-files layout) with unchanged bytes and SHA-256; candidate status and `developmentAsset: true` are unchanged. The superseded `assets/cover/cover.jpg` has been removed from the tree.
 
 ## Screenshots (2.0.2 assets retained by the 2.1 candidate)
 
@@ -44,7 +46,7 @@ Generated for the 2.0.2 Product Hub gallery. `developmentAsset: true` until foun
 
 `vault_notes_art.py` is kept here as historical provenance for the current icon and
 the superseded generated JPEG cover, rather than as build tooling. It does not produce
-the current `cover-candidate.png`. It needs Pillow. Its font helper points at a Linux
+the current `cover.png`. It needs Pillow. Its font helper points at a Linux
 Inter font path, but neither generated asset draws text. It writes
 `vault-notes-icon.png` and `vault-notes-cover.jpg` (quality 88) to the working directory.
 
