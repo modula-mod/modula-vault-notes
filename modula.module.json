@@ -2076,6 +2076,7 @@
       "title": "Create note",
       "inputSchema": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
           "title",
           "document",
@@ -2083,13 +2084,17 @@
         ],
         "properties": {
           "title": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
           },
           "document": {
             "type": "object"
           },
           "folderId": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
           },
           "tagIds": {
             "type": "array",
@@ -2098,12 +2103,32 @@
             }
           },
           "idempotencyKey": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
           }
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
       },
       "permissions": [
         "module.records.write"
@@ -2129,7 +2154,9 @@
       "confirmationPolicy": {
         "required": false,
         "risk": "medium"
-      }
+      },
+      "version": "1.0.0",
+      "executionMode": "server"
     },
     {
       "id": "digital.modula.vault-notes.function.note.open",
@@ -3269,6 +3296,8 @@
     {
       "id": "digital.modula.vault-notes.function.note.create-daily",
       "title": "Create or open daily note",
+      "version": "1.0.0",
+      "executionMode": "server",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,

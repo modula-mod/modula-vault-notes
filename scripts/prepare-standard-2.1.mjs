@@ -3,6 +3,18 @@ import {readFileSync, writeFileSync} from 'node:fs'
 import {createDefaultModuleSectionVersions, manifestChecksum} from '@modula/module-standard'
 
 const productId = 'digital.modula.vault-notes'
+// D1 (function.invoke): these two functions are executed server-side by
+// Greenfield governed-invoke. Their contract version is independent of the
+// module version: hosts invoke POST /v1/modules/:id/functions/:functionId/1.0.0/invoke.
+const GOVERNED_FUNCTION_VERSION = '1.0.0'
+const GOVERNED_FUNCTIONS = new Set(['note.create', 'note.create-daily'])
+const GOVERNED_FUNCTION_CAPABILITIES = {
+  'note.create': [`records:module.${productId}.note:write`],
+  'note.create-daily': [
+    `records:module.${productId}.note:read`,
+    `records:module.${productId}.note:write`,
+  ],
+}
 const extensionPoints = [
   {id: `${productId}.home.section`, title: 'Vault Notes home section', contributionKinds: ['home.section', 'widget'], maxContributions: 20},
   {id: `${productId}.editor.toolbar`, title: 'Vault Notes editor toolbar', contributionKinds: ['toolbar.action'], requiredCapability: 'notes.editor.contribute', maxContributions: 20},
@@ -51,6 +63,18 @@ for (const declaration of flagshipFunctionDeclarations()) {
   const actionIndex = standard.actions.findIndex(item => item.id === declaration.action.id)
   if (actionIndex === -1) standard.actions.push(declaration.action)
   else standard.actions[actionIndex] = declaration.action
+}
+// D1: note.create is not a flagship declaration (its action keeps policyMode
+// observe), so govern it in place instead of replacing the whole entry.
+{
+  const createFn = standard.functions.find(item => item.id === `${productId}.function.note.create`)
+  if (createFn) {
+    const contract = flagshipFunctionContract('note.create')
+    createFn.version = GOVERNED_FUNCTION_VERSION
+    createFn.executionMode = 'server'
+    createFn.inputSchema = contract.input
+    createFn.outputSchema = contract.output
+  }
 }
 for (const view of [
   {id: `${productId}.view.pinned`, type: 'collection', title: 'Pinned notes', permissions: ['module.records.read'], layout: {viewKey: 'vault-notes.pinned', sections: ['notes']}},
@@ -212,6 +236,7 @@ function flagshipFunctionDeclarations() {
       function: {
         id: functionId,
         title,
+        ...(GOVERNED_FUNCTIONS.has(name) ? {version: GOVERNED_FUNCTION_VERSION, executionMode: 'server'} : {}),
         inputSchema: contract.input,
         outputSchema: contract.output,
         permissions,
@@ -246,6 +271,7 @@ function flagshipFunctionContract(name) {
   const note = {type: 'object', required: ['id', 'title', 'revision'], properties: {id: string, title: {type: 'string'}, revision: {type: 'integer', minimum: 1}}}
   const notePage = {type: 'object', required: ['items', 'nextCursor'], properties: {items: {type: 'array', items: note}, nextCursor: cursor}}
   const contracts = {
+    'note.create': {input: objectSchema({title: {...string, maxLength: 240}, document: {type: 'object'}, folderId: {...string, maxLength: 120}, tagIds: {type: 'array', items: {type: 'string'}}, ...idempotencyKey}, ['title', 'document', 'idempotencyKey']), output: note},
     'note.get': {input: objectSchema(recordId, ['recordId']), output: note},
     'note.search': {input: objectSchema({query: {type: 'string', maxLength: 1000}, filters: {type: 'object'}, cursor, limit, includeSensitive: {type: 'boolean'}}, []), output: notePage},
     'note.list-recent': {input: objectSchema({cursor, limit}, []), output: notePage},
@@ -274,6 +300,31 @@ function upsertGreenfieldSchemas(schemas) {
 
 function upsertGreenfieldFunctions(functions) {
   const schemaByName = {'note.attach': 'schemas/attachment.schema.json', 'note.import': 'schemas/vault-export.v1.schema.json'}
+  // D1: governed functions replace their legacy declarative entries so
+  // governed-invoke can resolve them by exact functionId + version. Only the
+  // functions with a reviewed server implementation are governed; the rest
+  // stay declarative until their execution path exists.
+  for (const name of GOVERNED_FUNCTIONS) {
+    const declaration = standard.functions.find(item => item.id === `${productId}.function.${name}`)
+    if (!declaration) continue
+    const contract = flagshipFunctionContract(name)
+    const entry = {
+      id: `${productId}.functions.${name.replaceAll('.', '-')}`,
+      title: declaration.title,
+      functionId: declaration.id,
+      version: GOVERNED_FUNCTION_VERSION,
+      inputSchema: contract.input,
+      outputSchema: contract.output,
+      requiredCapabilities: GOVERNED_FUNCTION_CAPABILITIES[name],
+      executionMode: 'server',
+      mutating: declaration.sideEffects.some(effect => effect === 'record.create' || effect === 'record.update'),
+      timeoutMs: declaration.timeoutMs,
+      executionRequired: true,
+    }
+    const existingIndex = functions.findIndex(item => item.functionId === declaration.id)
+    if (existingIndex === -1) functions.push(entry)
+    else functions[existingIndex] = entry
+  }
   for (const {function: declaration} of flagshipFunctionDeclarations()) {
     if (functions.some(item => item.functionId === declaration.id)) continue
     const name = declaration.id.slice(`${productId}.function.`.length)
@@ -298,6 +349,8 @@ function upsertGreenfieldPermissions(permissions) {
     [`media:module.${productId}.note:write`, 'medium', 'Bind, unbind, and reorder authorized note attachments.'],
     [`sharing:module.${productId}.note:read`, 'low', 'Read record-level sharing state for accessible notes.'],
     [`sharing:module.${productId}.note:write`, 'medium', 'Create, edit, expire, and revoke record-level note shares.'],
+    [`functions:${productId}.function.note.create:invoke`, 'medium', 'Invoke the reviewed server implementation of note.create (Create from template).'],
+    [`functions:${productId}.function.note.create-daily:invoke`, 'medium', 'Invoke the reviewed server implementation of note.create-daily (daily note).'],
   ]) {
     if (!permissions.some(item => item.permission === permission)) permissions.push({permission, reason, risk})
   }
