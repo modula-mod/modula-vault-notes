@@ -263,6 +263,16 @@
       "permission": "widgets:register",
       "reason": "Offer a Vault Notes widget on the home screen.",
       "risk": "medium"
+    },
+    {
+      "permission": "functions:digital.modula.vault-notes.function.note.create:invoke",
+      "reason": "Invoke the reviewed server implementation of note.create (Create from template).",
+      "risk": "medium"
+    },
+    {
+      "permission": "functions:digital.modula.vault-notes.function.note.create-daily:invoke",
+      "reason": "Invoke the reviewed server implementation of note.create-daily (daily note).",
+      "risk": "medium"
     }
   ],
   "contributions": {
@@ -376,10 +386,70 @@
         "id": "digital.modula.vault-notes.functions.note-create",
         "title": "Create note",
         "functionId": "digital.modula.vault-notes.function.note.create",
-        "mode": "declarative",
-        "inputSchemaRef": "schemas/note.schema.json",
-        "outputSchemaRef": "schemas/note.schema.json",
-        "executionRequired": false
+        "version": "1.0.0",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "document",
+            "idempotencyKey"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "document": {
+              "type": "object"
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "required": [
+            "id",
+            "title",
+            "revision"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "requiredCapabilities": [
+          "records:module.digital.modula.vault-notes.note:write"
+        ],
+        "executionMode": "server",
+        "mutating": true,
+        "timeoutMs": 10000,
+        "executionRequired": true
       },
       {
         "id": "digital.modula.vault-notes.functions.note-update",
@@ -430,10 +500,59 @@
         "id": "digital.modula.vault-notes.functions.note-create-daily",
         "title": "Create or open daily note",
         "functionId": "digital.modula.vault-notes.function.note.create-daily",
-        "mode": "declarative",
-        "inputSchemaRef": "schemas/note.schema.json",
-        "outputSchemaRef": "schemas/note.schema.json",
-        "executionRequired": false
+        "version": "1.0.0",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "idempotencyKey"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "templateId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "required": [
+            "id",
+            "title",
+            "revision"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "requiredCapabilities": [
+          "records:module.digital.modula.vault-notes.note:read",
+          "records:module.digital.modula.vault-notes.note:write"
+        ],
+        "executionMode": "server",
+        "mutating": true,
+        "timeoutMs": 30000,
+        "executionRequired": true
       },
       {
         "id": "digital.modula.vault-notes.functions.note-add-tag",
@@ -533,7 +652,7 @@
     "executionMode": "declarative"
   },
   "integrity": {
-    "manifestSha256": "75f1373988f3af8e55cdaa0cc7502884d863fd5ea35b20759bd8cb7ea560219f"
+    "manifestSha256": "d45d8563ab44b00beb207776274a2671725bc9b810024298358ec237f731ea97"
   },
   "extensions": {
     "marketplace": {
