@@ -51,4 +51,4 @@ pnpm verify
 pnpm mps verify /path/to/modula-vault-notes
 ```
 
-`pnpm mps verify --public` is expected to fail while development artwork remains.
+`pnpm mps verify --public` passes against current mainline MPS (verified 2026-12-05, 0 errors).
