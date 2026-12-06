@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — next development (not a release, version unchanged)
+
+- Adds an Archive / Unarchive toggle to the note detail More menu (`record.toggle` on `archived`), matching the Pin and Favourite toggles. The store already archived and unarchived notes and the declarative view already declared both actions; the compiled frontend now exposes them, including unarchiving from an archived note.
+- Adds the sort control to every note collection — Pinned, Recent, Favourites, Archived, Folder, and Tag — not only Home and Search. The queries already carried `sortParam: "sort"`; the control was simply not rendered.
+- Adds word and character counts: pure `countWords` / `countCharacters` / `documentCounts` helpers over the plain-text projection, projected as `wordCount` / `characterCount` in search metadata. Counts follow the same privacy rule as the body — withheld for deleted notes and for sensitive notes unless their body is opted in. This backs the existing `showWordCount` / `showCharacterCount` settings with real computed data.
+
 ## 2.1.0-rc.6 — re-issue of the rc.5 re-cut (unsigned, unpublished)
 
 - Re-issues the 2.1.0-rc.5 candidate (PR #23, source 6471879a) as 2.1.0-rc.6. The version string 2.1.0-rc.5 is claimed by two different sources (worktree a945e5b and PR #23 2e4f457), so rc.5 is superseded; it was never published.

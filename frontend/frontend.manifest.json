@@ -339,6 +339,15 @@
       "recordType": "note"
     },
     {
+      "activeLabel": "Unarchive",
+      "family": "record.toggle",
+      "id": "toggleArchive",
+      "label": "Archive",
+      "recordField": "archived",
+      "recordIdBinding": "note",
+      "recordType": "note"
+    },
+    {
       "capability": "ui.mediaOpen@1",
       "family": "media.open",
       "id": "openNoteMedia",
@@ -1260,6 +1269,11 @@
                         "type": "button"
                       },
                       {
+                        "action": "toggleArchive",
+                        "text": "Archive",
+                        "type": "button"
+                      },
+                      {
                         "action": "deleteNote",
                         "text": "Move to Trash",
                         "type": "button"
@@ -1934,6 +1948,23 @@
             "children": [
               {
                 "accessibility": {
+                  "label": "Sort notes"
+                },
+                "binding": "notes",
+                "text": "Sort results",
+                "type": "sort"
+              }
+            ],
+            "layout": {
+              "direction": "vertical",
+              "gap": "compact"
+            },
+            "type": "stack"
+          },
+          {
+            "children": [
+              {
+                "accessibility": {
                   "label": "Pinned notes",
                   "role": "list"
                 },
@@ -2093,6 +2124,23 @@
             "children": [
               {
                 "accessibility": {
+                  "label": "Sort notes"
+                },
+                "binding": "notes",
+                "text": "Sort results",
+                "type": "sort"
+              }
+            ],
+            "layout": {
+              "direction": "vertical",
+              "gap": "compact"
+            },
+            "type": "stack"
+          },
+          {
+            "children": [
+              {
+                "accessibility": {
                   "label": "Recently edited notes",
                   "role": "list"
                 },
@@ -2240,6 +2288,23 @@
             "binding": "notes",
             "text": "Favourite notes",
             "type": "filter"
+          },
+          {
+            "children": [
+              {
+                "accessibility": {
+                  "label": "Sort notes"
+                },
+                "binding": "notes",
+                "text": "Sort results",
+                "type": "sort"
+              }
+            ],
+            "layout": {
+              "direction": "vertical",
+              "gap": "compact"
+            },
+            "type": "stack"
           },
           {
             "children": [
@@ -2399,6 +2464,23 @@
             "binding": "notes",
             "text": "Archived notes",
             "type": "filter"
+          },
+          {
+            "children": [
+              {
+                "accessibility": {
+                  "label": "Sort notes"
+                },
+                "binding": "notes",
+                "text": "Sort results",
+                "type": "sort"
+              }
+            ],
+            "layout": {
+              "direction": "vertical",
+              "gap": "compact"
+            },
+            "type": "stack"
           },
           {
             "children": [
@@ -2923,6 +3005,23 @@
             "children": [
               {
                 "accessibility": {
+                  "label": "Sort notes"
+                },
+                "binding": "notes",
+                "text": "Sort results",
+                "type": "sort"
+              }
+            ],
+            "layout": {
+              "direction": "vertical",
+              "gap": "compact"
+            },
+            "type": "stack"
+          },
+          {
+            "children": [
+              {
+                "accessibility": {
                   "label": "Notes in folder",
                   "role": "list"
                 },
@@ -3371,6 +3470,23 @@
           {
             "text": "This list may be empty or include notes without this tag.",
             "type": "text"
+          },
+          {
+            "children": [
+              {
+                "accessibility": {
+                  "label": "Sort notes"
+                },
+                "binding": "notes",
+                "text": "Sort results",
+                "type": "sort"
+              }
+            ],
+            "layout": {
+              "direction": "vertical",
+              "gap": "compact"
+            },
+            "type": "stack"
           },
           {
             "children": [

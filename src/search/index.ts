@@ -1,3 +1,4 @@
+import {countCharacters, countWords} from '../document/index.js'
 import type {VaultAttachmentRecord, VaultFolderRecord, VaultNoteRecord} from '../types.js'
 
 export type VaultNotesSearchDocument = {
@@ -22,6 +23,10 @@ export function projectNoteForSearch(
   const attachmentNames = attachments.filter(attachment => attachment.noteId === note.id).map(attachment => attachment.name)
   const propertyText = (note.properties?.values ?? []).flatMap(property => Array.isArray(property.value) ? property.value : [property.value]).filter(value => value !== null).join(' ')
   const body = [note.plainTextProjection, propertyText, attachmentNames.join(' ')].filter(Boolean).join('\n')
+  // Word and character counts describe the note's own body text only, and
+  // follow the same privacy rule as the body: no counts for deleted notes,
+  // and none for sensitive notes unless the caller opted into their body.
+  const countableBody = note.deletedAt || (note.sensitive && !options.includeSensitiveBody) ? undefined : note.plainTextProjection
   return {
     entityType: 'note',
     entityId: note.id,
@@ -46,6 +51,8 @@ export function projectNoteForSearch(
       hasAttachment: attachmentNames.length > 0 || Boolean(note.attachmentIds?.length),
       attachmentNames: note.sensitive && !options.includeSensitiveBody ? [] : attachmentNames,
       contentFormat: note.contentFormat ?? 'blocks-v1',
+      wordCount: countableBody === undefined ? undefined : countWords(countableBody),
+      characterCount: countableBody === undefined ? undefined : countCharacters(countableBody),
     },
   }
 }

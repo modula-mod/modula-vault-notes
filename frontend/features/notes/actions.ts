@@ -71,6 +71,7 @@ export const updateNoteAction = action({
 
 export const togglePinAction = action({id: "togglePin", family: "record.toggle", label: "Pin", activeLabel: "Unpin", recordType: "note", recordField: "pinned", recordIdBinding: "note"});
 export const toggleFavouriteAction = action({id: "toggleFavourite", family: "record.toggle", label: "Add to Favourites", activeLabel: "Remove from Favourites", recordType: "note", recordField: "favourite", recordIdBinding: "note"});
+export const toggleArchiveAction = action({id: "toggleArchive", family: "record.toggle", label: "Archive", activeLabel: "Unarchive", recordType: "note", recordField: "archived", recordIdBinding: "note"});
 
 export const deleteNoteAction = action({id: "deleteNote", family: "record.delete", label: "Move to Trash", recordType: "note", recordIdBinding: "note", confirm: true});
 export const shareNoteAction = action({id: "shareNote", family: "share", label: "Share", capability: "share.native@1", recordIdBinding: "note"});

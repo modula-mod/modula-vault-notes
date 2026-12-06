@@ -75,6 +75,27 @@ export function plainTextProjection(document: VaultStructuredDocument): string {
   }).join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
 
+/**
+ * Words are whitespace-separated tokens in plain text. Empty or
+ * whitespace-only text counts as zero words; punctuation attached to a
+ * token does not split it.
+ */
+export function countWords(text: string): number {
+  const trimmed = text.trim()
+  if (trimmed === '') return 0
+  return trimmed.split(/\s+/).length
+}
+
+/** Characters are counted as Unicode code points, so an emoji counts as one. */
+export function countCharacters(text: string): number {
+  return [...text].length
+}
+
+export function documentCounts(document: VaultStructuredDocument): {wordCount: number; characterCount: number} {
+  const text = plainTextProjection(document)
+  return {wordCount: countWords(text), characterCount: countCharacters(text)}
+}
+
 export function documentContentHash(document: VaultStructuredDocument): string {
   return createHash('sha256').update(JSON.stringify(document), 'utf8').digest('hex')
 }
