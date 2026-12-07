@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto'
 import {plainTextProjection, validateStructuredDocument} from '../document/index.js'
 import {noteEvent, type VaultNotesEventType} from '../events/index.js'
 import {exportVaultNotes} from '../export/index.js'
-import {projectNoteForSearch} from '../search/index.js'
+import {projectNoteForSearch, scoreSearchMatch, tokenizeSearchQuery, type SearchableNoteFields} from '../search/index.js'
 import {validateVaultNotesSettings, vaultNotesDefaultSettings, type VaultNotesSettings} from '../settings/index.js'
 import {VAULT_SYSTEM_TEMPLATES, instantiateVaultTemplate, vaultSystemTemplate} from '../templates/index.js'
 import {
@@ -404,13 +404,13 @@ export class VaultNotesStore {
   search(query: string, options: {includeArchived?: boolean; includeDeleted?: boolean; includeSensitive?: boolean} = {}) {
     return this.queryNotes({query, includeDeleted: options.includeDeleted, includeSensitive: options.includeSensitive, filters: {archived: options.includeArchived ? undefined : false}, limit: 100})
       .items
-      .map(note => projectNoteForSearch(note, this.context.accountId, note.folderId ? this.folders.get(note.folderId) : undefined, [...this.attachments.values()], {includeSensitiveBody: options.includeSensitive ?? false}))
+      .map(note => projectNoteForSearch(note, this.context.accountId, note.folderId ? this.folders.get(note.folderId) : undefined, [...this.attachments.values()], {includeSensitiveBody: options.includeSensitive ?? false, query}))
   }
 
   queryNotes(input: VaultNoteSearchQuery = {}) {
     const limit = Math.min(Math.max(input.limit ?? 25, 1), 1000)
     const cursor = parseCursor(input.cursor)
-    const normalized = input.query?.trim().toLowerCase() ?? ''
+    const terms = tokenizeSearchQuery(input.query ?? '')
     const filters = input.filters ?? {}
     const direction = input.direction === 'asc' ? 1 : -1
     const sort = input.sort ?? 'updatedAt'
@@ -432,14 +432,19 @@ export class VaultNotesStore {
         const property = note.properties?.values.find(candidate => candidate.id === filters.property!.id)
         if (!property || (filters.property.value !== undefined && JSON.stringify(property.value) !== JSON.stringify(filters.property.value))) return false
       }
-      if (!normalized) return true
-      const folder = note.folderId ? this.folders.get(note.folderId)?.name ?? '' : ''
-      const tags = note.tagIds.map(tagId => this.tags.get(tagId)?.name ?? tagId).join(' ')
-      const properties = (note.properties?.values ?? []).map(property => `${property.name} ${Array.isArray(property.value) ? property.value.join(' ') : String(property.value ?? '')}`).join(' ')
-      const attachments = (note.attachmentIds ?? []).map(id => this.attachments.get(id)?.name ?? '').join(' ')
-      return `${note.title} ${note.plainTextProjection} ${tags} ${folder} ${properties} ${attachments}`.toLowerCase().includes(normalized)
-    }).sort((left, right) => String(left[sort]).localeCompare(String(right[sort])) * direction)
-    return {items: notes.slice(cursor, cursor + limit), nextCursor: cursor + limit < notes.length ? String(cursor + limit) : null, total: notes.length}
+      if (terms.length === 0) return true
+      return scoreSearchMatch(searchableFieldsFor(note, this), terms) > 0
+    })
+    // A text query with no explicit sort ranks by relevance (title first),
+    // then by most recently updated. An explicit sort always wins, so
+    // cursor pagination over a caller-chosen order stays stable.
+    const ranked = terms.length === 0 || input.sort !== undefined
+      ? notes.sort((left, right) => String(left[sort]).localeCompare(String(right[sort])) * direction)
+      : notes
+        .map(note => ({note, score: scoreSearchMatch(searchableFieldsFor(note, this), terms)}))
+        .sort((left, right) => right.score - left.score || right.note.updatedAt.localeCompare(left.note.updatedAt))
+        .map(entry => entry.note)
+    return {items: ranked.slice(cursor, cursor + limit), nextCursor: cursor + limit < ranked.length ? String(cursor + limit) : null, total: ranked.length}
   }
 
   saveSearch(input: {name: string; query?: string; filters?: VaultNoteSearchQuery['filters']; sort?: VaultNoteSearchQuery['sort']}) {
@@ -572,6 +577,17 @@ export class VaultNotesStore {
 }
 
 function normalizeTag(value: string) { return value.trim().toLowerCase().replace(/\s+/g, '-') }
+
+function searchableFieldsFor(note: VaultNoteRecord, store: VaultNotesStore): SearchableNoteFields {
+  return {
+    title: note.title,
+    body: note.plainTextProjection,
+    tags: note.tagIds.map(tagId => store.listTags().find(tag => tag.id === tagId)?.name ?? tagId).join(' '),
+    folderName: note.folderId ? store.listFolders().find(folder => folder.id === note.folderId)?.name ?? '' : '',
+    properties: (note.properties?.values ?? []).map(property => `${property.name} ${Array.isArray(property.value) ? property.value.join(' ') : String(property.value ?? '')}`).join(' '),
+    attachments: (note.attachmentIds ?? []).map(id => store.listAttachments().find(attachment => attachment.id === id)?.name ?? '').join(' '),
+  }
+}
 function unique(values: string[]) { return Array.from(new Set(values)) }
 function intersection(left: string[], right: string[]) { const set = new Set(right); return left.filter(value => set.has(value)) }
 function parseCursor(value?: string) { const parsed = Number(value ?? 0); if (!Number.isInteger(parsed) || parsed < 0) throw new VaultNotesError('INVALID_CURSOR', 'Invalid cursor'); return parsed }

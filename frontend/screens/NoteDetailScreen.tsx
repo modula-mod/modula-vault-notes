@@ -2,11 +2,14 @@ import {Button, Menu, Metadata, ModuleScreen, RecordList, RecordRow, Section, St
 import {NoteMetadata} from "../components/NoteMetadata";
 import {SensitiveBadge} from "../components/SensitiveBadge";
 import {errorState, loadingState} from "../components/ScreenStates";
-import {attachNoteMediaAction, deleteNoteAction, detachNoteMediaAction, editNoteAction, openHistoryAction, openHomeAction, openNoteMediaAction, shareNoteAction, toggleArchiveAction, toggleFavouriteAction, togglePinAction} from "../features/notes/actions";
+import {RelatedNotes} from "../features/links/RelatedNotes";
+import {attachNoteMediaAction, deleteNoteAction, detachNoteMediaAction, editNoteAction, openHistoryAction, openHomeAction, openNoteAction, openNoteMediaAction, shareNoteAction, toggleArchiveAction, toggleFavouriteAction, togglePinAction} from "../features/notes/actions";
 import {useNote} from "../hooks/useNote";
+import {useRelatedNotes} from "../hooks/useNotes";
 
 function NoteDetailScreen() {
   const note = useNote();
+  const related = useRelatedNotes();
   const media = useRecordMedia({id: "noteMedia", type: "note", idParam: "noteId"});
   return (
     <ModuleScreen title="Note">
@@ -36,6 +39,7 @@ function NoteDetailScreen() {
         </Section>
         <SensitiveBadge note={note} />
         <NoteMetadata note={note} />
+        <RelatedNotes notes={related} openNote={openNoteAction} />
       </Stack>
     </ModuleScreen>
   );

@@ -96,6 +96,31 @@ export function documentCounts(document: VaultStructuredDocument): {wordCount: n
   return {wordCount: countWords(text), characterCount: countCharacters(text)}
 }
 
+/**
+ * Checklist progress counts finished items over all checklist blocks.
+ * Blocks whose items/checked arrays disagree contribute only the items they
+ * can account for, so a malformed block never inflates the total.
+ */
+export function checklistProgress(document: VaultStructuredDocument): {done: number; total: number} {
+  let done = 0
+  let total = 0
+  for (const block of document.blocks) {
+    if (block.type !== 'checklist' || !Array.isArray(block.items)) continue
+    const checked = Array.isArray(block.checked) ? block.checked : []
+    for (let index = 0; index < block.items.length; index += 1) {
+      total += 1
+      if (checked[index] === true) done += 1
+    }
+  }
+  return {done, total}
+}
+
+/** Reading time at 200 words per minute; an empty note reads in zero minutes. */
+export function readingTimeMinutes(wordCount: number): number {
+  if (wordCount <= 0) return 0
+  return Math.max(1, Math.ceil(wordCount / 200))
+}
+
 export function documentContentHash(document: VaultStructuredDocument): string {
   return createHash('sha256').update(JSON.stringify(document), 'utf8').digest('hex')
 }

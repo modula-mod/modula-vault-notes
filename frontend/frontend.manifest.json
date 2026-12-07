@@ -1222,6 +1222,17 @@
           "source": "record.detail"
         },
         {
+          "id": "relatedNotes",
+          "query": {
+            "filterParam": "relatedTo",
+            "limit": 20,
+            "recordState": "active",
+            "sortParam": "sort"
+          },
+          "recordType": "note",
+          "source": "record.query"
+        },
+        {
           "id": "noteMedia",
           "recordIdParam": "noteId",
           "recordType": "note",
@@ -1371,6 +1382,79 @@
                   "gap": "compact"
                 },
                 "type": "row"
+              },
+              {
+                "children": [
+                  {
+                    "text": "Related notes use deterministic shared tags, stable links, and folder signals before semantic similarity.",
+                    "type": "text"
+                  },
+                  {
+                    "accessibility": {
+                      "label": "Related notes",
+                      "role": "list"
+                    },
+                    "action": "openNote",
+                    "binding": "relatedNotes",
+                    "children": [
+                      {
+                        "accessibility": {
+                          "label": "Related note",
+                          "role": "listitem"
+                        },
+                        "binding": "relatedNotes",
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "accessibility": {
+                                  "role": "header"
+                                },
+                                "binding": "relatedNotes",
+                                "type": "text",
+                                "valuePath": "title"
+                              },
+                              {
+                                "accessibility": {
+                                  "label": "Note preview",
+                                  "role": "text"
+                                },
+                                "binding": "relatedNotes",
+                                "type": "text",
+                                "valuePath": "plainTextProjection"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "accessibility": {
+                                      "label": "Updated date"
+                                    },
+                                    "binding": "relatedNotes",
+                                    "type": "metadata",
+                                    "valuePath": "updatedAt"
+                                  }
+                                ],
+                                "layout": {
+                                  "gap": "compact"
+                                },
+                                "type": "row"
+                              }
+                            ],
+                            "layout": {
+                              "direction": "vertical",
+                              "gap": "compact"
+                            },
+                            "type": "stack"
+                          }
+                        ],
+                        "type": "recordRow"
+                      }
+                    ],
+                    "type": "recordList"
+                  }
+                ],
+                "text": "Related notes",
+                "type": "section"
               }
             ],
             "layout": {
@@ -1783,6 +1867,11 @@
                 "type": "stack"
               },
               {
+                "binding": "searchResults",
+                "text": "Filter results",
+                "type": "filter"
+              },
+              {
                 "text": "Search note titles and readable document text.",
                 "type": "text"
               },
@@ -1826,6 +1915,38 @@
                             "binding": "searchResults",
                             "type": "text",
                             "valuePath": "plainTextProjection"
+                          },
+                          {
+                            "children": [
+                              {
+                                "accessibility": {
+                                  "label": "Folder"
+                                },
+                                "binding": "searchResults",
+                                "type": "metadata",
+                                "valuePath": "metadata.folderName"
+                              },
+                              {
+                                "accessibility": {
+                                  "label": "Word count"
+                                },
+                                "binding": "searchResults",
+                                "type": "metadata",
+                                "valuePath": "metadata.wordCount"
+                              },
+                              {
+                                "accessibility": {
+                                  "label": "Reading time in minutes"
+                                },
+                                "binding": "searchResults",
+                                "type": "metadata",
+                                "valuePath": "metadata.readingTimeMinutes"
+                              }
+                            ],
+                            "layout": {
+                              "gap": "compact"
+                            },
+                            "type": "row"
                           },
                           {
                             "children": [

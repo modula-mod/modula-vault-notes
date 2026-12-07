@@ -82,4 +82,11 @@ describe("Vault note surfaces", () => {
     expect(action("restoreRevision")).toMatchObject({family: "record.restore", recordType: "note", recordIdBinding: "note", sourceRevisionParam: "revisionId"});
     expect(action("openRevision")).toMatchObject({recordParam: "revisionId"});
   });
+
+  it("shows related notes on the open note through the deterministic related query", () => {
+    const detail = nodes(view("detail").root);
+    expect(detail.some(node => node.type === "section" && node.text === "Related notes")).toBe(true);
+    expect(detail.some(node => node.type === "recordList" && node.binding === "relatedNotes" && node.action === "openNote")).toBe(true);
+    expect(view("detail").bindings?.find(binding => binding.id === "relatedNotes")?.query).toMatchObject({filterParam: "relatedTo", sortParam: "sort"});
+  });
 });

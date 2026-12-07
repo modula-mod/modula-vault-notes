@@ -1,4 +1,4 @@
-import {countCharacters, countWords} from '../document/index.js'
+import {checklistProgress, countCharacters, countWords, readingTimeMinutes} from '../document/index.js'
 import type {VaultAttachmentRecord, VaultFolderRecord, VaultNoteRecord} from '../types.js'
 
 export type VaultNotesSearchDocument = {
@@ -13,12 +13,107 @@ export type VaultNotesSearchDocument = {
   metadata: Record<string, unknown>
 }
 
+/** Lower-cased, de-duplicated search terms; an empty query yields no terms. */
+export function tokenizeSearchQuery(query: string): string[] {
+  return [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))]
+}
+
+export type SearchSnippet = {
+  /** Excerpt around the best match, with ellipses where text was trimmed. */
+  text: string
+  /** Offset of the match inside `text`, for host-side highlighting. */
+  matchStart: number
+  /** Length of the matched term inside `text`. */
+  matchLength: number
+}
+
+const SNIPPET_CONTEXT = 60
+const SNIPPET_MAX_LENGTH = 220
+
+/**
+ * Best excerpt of `text` for the given terms: the window around the earliest
+ * match, expanded to word boundaries and capped in length. Returns undefined
+ * when no term occurs in the text.
+ */
+export function buildSearchSnippet(text: string, terms: string[]): SearchSnippet | undefined {
+  if (!text || terms.length === 0) return undefined
+  const lowered = text.toLowerCase()
+  let best: {start: number; length: number} | undefined
+  for (const term of terms) {
+    const at = lowered.indexOf(term)
+    if (at === -1) continue
+    if (!best || at < best.start) best = {start: at, length: term.length}
+  }
+  if (!best) return undefined
+  let start = Math.max(0, best.start - SNIPPET_CONTEXT)
+  let end = Math.min(text.length, best.start + best.length + SNIPPET_CONTEXT)
+  // Expand to word boundaries so the excerpt never starts or ends mid-word.
+  while (start > 0 && !/\s/.test(text[start - 1] ?? '')) start -= 1
+  while (end < text.length && !/\s/.test(text[end] ?? '')) end += 1
+  if (end - start > SNIPPET_MAX_LENGTH) end = start + SNIPPET_MAX_LENGTH
+  const raw = text.slice(start, end)
+  const trimmedLeading = raw.length - raw.trimStart().length
+  const excerpt = raw.trim()
+  const leading = start > 0 ? '…' : ''
+  const trailing = end < text.length ? '…' : ''
+  // The match offset is measured inside the trimmed excerpt, so a window
+  // that opened on whitespace still highlights the right characters.
+  return {text: `${leading}${excerpt}${trailing}`, matchStart: leading.length + (best.start - start) - trimmedLeading, matchLength: best.length}
+}
+
+export type SearchableNoteFields = {
+  title: string
+  body: string
+  tags: string
+  folderName: string
+  properties: string
+  attachments: string
+}
+
+/**
+ * Relevance for AND matching: every term must occur in at least one field.
+ * Title terms weigh most, then tags and folder, then body, then properties
+ * and attachment names. Zero means the note does not match.
+ */
+export function scoreSearchMatch(fields: SearchableNoteFields, terms: string[]): number {
+  if (terms.length === 0) return 0
+  const haystacks = {
+    title: fields.title.toLowerCase(),
+    tags: fields.tags.toLowerCase(),
+    folder: fields.folderName.toLowerCase(),
+    body: fields.body.toLowerCase(),
+    properties: fields.properties.toLowerCase(),
+    attachments: fields.attachments.toLowerCase(),
+  }
+  let score = 0
+  for (const term of terms) {
+    let termScore = 0
+    if (haystacks.title.includes(term)) termScore += 10
+    if (haystacks.tags.includes(term)) termScore += 5
+    if (haystacks.folder.includes(term)) termScore += 5
+    if (haystacks.body.includes(term)) termScore += 3
+    if (haystacks.properties.includes(term)) termScore += 1
+    if (haystacks.attachments.includes(term)) termScore += 1
+    if (termScore === 0) return 0
+    score += termScore
+  }
+  return score
+}
+
+/** Snippet for a note: a title match wins, otherwise the best body excerpt. */
+export function snippetForNote(title: string, body: string | undefined, terms: string[]): SearchSnippet | undefined {
+  if (terms.length === 0) return undefined
+  const titleSnippet = buildSearchSnippet(title, terms)
+  if (titleSnippet) return titleSnippet
+  return body === undefined ? undefined : buildSearchSnippet(body, terms)
+}
+
 export function projectNoteForSearch(
   note: VaultNoteRecord,
   accountId: string,
   folder?: VaultFolderRecord,
   attachments: VaultAttachmentRecord[] = [],
-  options: {includeSensitiveBody?: boolean} = {},
+  options: {includeSensitiveBody?: boolean; query?: string} = {},
 ): VaultNotesSearchDocument {
   const attachmentNames = attachments.filter(attachment => attachment.noteId === note.id).map(attachment => attachment.name)
   const propertyText = (note.properties?.values ?? []).flatMap(property => Array.isArray(property.value) ? property.value : [property.value]).filter(value => value !== null).join(' ')
@@ -27,6 +122,8 @@ export function projectNoteForSearch(
   // follow the same privacy rule as the body: no counts for deleted notes,
   // and none for sensitive notes unless the caller opted into their body.
   const countableBody = note.deletedAt || (note.sensitive && !options.includeSensitiveBody) ? undefined : note.plainTextProjection
+  const checklist = countableBody === undefined ? undefined : checklistProgress(note.document)
+  const snippet = countableBody === undefined || !options.query ? undefined : snippetForNote(note.title, body, tokenizeSearchQuery(options.query))
   return {
     entityType: 'note',
     entityId: note.id,
@@ -53,6 +150,12 @@ export function projectNoteForSearch(
       contentFormat: note.contentFormat ?? 'blocks-v1',
       wordCount: countableBody === undefined ? undefined : countWords(countableBody),
       characterCount: countableBody === undefined ? undefined : countCharacters(countableBody),
+      readingTimeMinutes: countableBody === undefined ? undefined : readingTimeMinutes(countWords(countableBody)),
+      checklistDone: checklist?.done,
+      checklistTotal: checklist?.total,
+      snippet: snippet?.text,
+      snippetMatchStart: snippet?.matchStart,
+      snippetMatchLength: snippet?.matchLength,
     },
   }
 }
