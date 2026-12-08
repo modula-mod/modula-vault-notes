@@ -12,7 +12,7 @@
   "source": {
     "provider": "github",
     "repository": "modula-mod/modula-vault-notes",
-    "commit": "4b3995a1e34b453bf229b171fdbc8c1d0127169d",
+    "commit": "fff46b0acd2421ba4446ff9603040476fb793174",
     "manifestPath": "module.manifest.json",
     "releaseTag": "vault-notes-v2.1.0-rc.6",
     "releaseAssetName": "modula-vault-notes-2.1.0-rc.6.tgz"
@@ -652,7 +652,7 @@
     "executionMode": "declarative"
   },
   "integrity": {
-    "manifestSha256": "d45d8563ab44b00beb207776274a2671725bc9b810024298358ec237f731ea97"
+    "manifestSha256": "0a26d6fd117ef8778479390e5dbcf2c0dbe4d269ccd80947dc3f48cc3663e10a"
   },
   "extensions": {
     "marketplace": {
