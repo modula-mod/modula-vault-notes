@@ -24,6 +24,8 @@ describe("Vault note surfaces", () => {
     expect(action("detachNoteMedia")).toMatchObject({family: "media.detach", recordType: "note", recordIdBinding: "note", confirm: true});
     expect(action("togglePin")).toMatchObject({family: "record.toggle", recordType: "note", recordField: "pinned", activeLabel: "Unpin"});
     expect(action("toggleFavourite")).toMatchObject({family: "record.toggle", recordType: "note", recordField: "favourite", activeLabel: "Remove from Favourites"});
+    expect(action("toggleArchive")).toMatchObject({family: "record.toggle", recordType: "note", recordField: "archived", activeLabel: "Unarchive"});
+    expect(detail.map(node => node.action)).toContain("toggleArchive");
     expect(action("deleteFolder")).toMatchObject({family: "record.delete", recordType: "folder", confirm: true});
     expect(action("deleteTag")).toMatchObject({family: "record.delete", recordType: "tag", confirm: true});
     expect(nodes(view("folder").root).map(node => node.action)).toContain("deleteFolder");
@@ -36,6 +38,16 @@ describe("Vault note surfaces", () => {
     expect(trashNodes.some(node => node.type === "text" && node.text === "Restore" && (node as {accessibility?: {label?: string}}).accessibility?.label === "Restore")).toBe(true);
     expect(trashNodes.some(node => node.text === "Delete permanently" || (node.type === "button" && node.action === "purgeNote"))).toBe(false);
     expect(nodes(view("trash").root).some(node => node.type === "metadata" && node.valuePath === "deletedAt")).toBe(true);
+  });
+
+  it("offers sorting on every note collection, not only home and search", () => {
+    for (const id of ["pinned", "recent", "favourites", "archived", "folder", "tag"]) {
+      const collectionNodes = nodes(view(id).root);
+      const sort = collectionNodes.find(node => node.type === "sort");
+      expect(sort, id).toBeDefined();
+      expect(sort?.binding, id).toBe("notes");
+      expect(view(id).bindings?.find(binding => binding.id === "notes")?.query, id).toMatchObject({sortParam: "sort"});
+    }
   });
 
   it("states collection limits in short notices", () => {
@@ -69,5 +81,12 @@ describe("Vault note surfaces", () => {
     expect(view("revision").bindings?.some(binding => binding.source === "record.revision" && binding.recordType === "note")).toBe(true);
     expect(action("restoreRevision")).toMatchObject({family: "record.restore", recordType: "note", recordIdBinding: "note", sourceRevisionParam: "revisionId"});
     expect(action("openRevision")).toMatchObject({recordParam: "revisionId"});
+  });
+
+  it("shows related notes on the open note through the deterministic related query", () => {
+    const detail = nodes(view("detail").root);
+    expect(detail.some(node => node.type === "section" && node.text === "Related notes")).toBe(true);
+    expect(detail.some(node => node.type === "recordList" && node.binding === "relatedNotes" && node.action === "openNote")).toBe(true);
+    expect(view("detail").bindings?.find(binding => binding.id === "relatedNotes")?.query).toMatchObject({filterParam: "relatedTo", sortParam: "sort"});
   });
 });

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — next development (not a release, version unchanged)
+
+- Search is now relevance-ranked with match snippets: multi-word queries match every term wherever it occurs (AND, not one adjacent substring), title matches rank above tag/folder matches, which rank above body matches, and each result carries a `snippet` excerpt around the best match with `snippetMatchStart` / `snippetMatchLength` offsets for host highlighting. An explicit sort still wins over relevance so cursor pagination over a caller-chosen order stays stable. Snippets follow the same privacy rule as the body — withheld for deleted notes and for sensitive notes unless their body is opted in.
+- Checklist progress and reading time are now computed and projected: `checklistProgress` (done/total over checklist blocks) and `readingTimeMinutes` (200 words per minute, one-minute floor) join word/character counts in search metadata under the same privacy rule.
+- Search results now show folder, word count, and reading time, and the Search screen gains the filter control every other collection already has (tag, folder, property, attachment state, dates, pinned, favourite, archive state).
+- The open note now shows related notes (deterministic shared tags, stable links, and folder signals) below its metadata, using the existing `relatedTo` query and `RelatedNotes` surface that previously had no screen.
+- Adds an Archive / Unarchive toggle to the note detail More menu (`record.toggle` on `archived`), matching the Pin and Favourite toggles. The store already archived and unarchived notes and the declarative view already declared both actions; the compiled frontend now exposes them, including unarchiving from an archived note.
+- Adds the sort control to every note collection — Pinned, Recent, Favourites, Archived, Folder, and Tag — not only Home and Search. The queries already carried `sortParam: "sort"`; the control was simply not rendered.
+- Adds word and character counts: pure `countWords` / `countCharacters` / `documentCounts` helpers over the plain-text projection, projected as `wordCount` / `characterCount` in search metadata. Counts follow the same privacy rule as the body — withheld for deleted notes and for sensitive notes unless their body is opted in. This backs the existing `showWordCount` / `showCharacterCount` settings with real computed data.
+
 ## 2.1.0-rc.6 — re-issue of the rc.5 re-cut (unsigned, unpublished)
 
 - Re-issues the 2.1.0-rc.5 candidate (PR #23, source 6471879a) as 2.1.0-rc.6. The version string 2.1.0-rc.5 is claimed by two different sources (worktree a945e5b and PR #23 2e4f457), so rc.5 is superseded; it was never published.
