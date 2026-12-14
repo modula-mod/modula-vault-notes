@@ -13,9 +13,30 @@ export type VaultNotesSearchDocument = {
   metadata: Record<string, unknown>
 }
 
-/** Lower-cased, de-duplicated search terms; an empty query yields no terms. */
+/**
+ * Case- and diacritic-folded text, so "invat" finds "învăț" and "scoala"
+ * finds "Școală". Romanian (and most European) notes are routinely typed
+ * with diacritics and searched without them.
+ */
+export function foldSearchText(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
+/** Folded text plus, for each folded code unit, its offset in the original. */
+function foldWithMap(text: string): {folded: string; map: number[]} {
+  let folded = ''
+  const map: number[] = []
+  for (let index = 0; index < text.length; index += 1) {
+    const piece = foldSearchText(text[index] ?? '')
+    for (let at = 0; at < piece.length; at += 1) map.push(index)
+    folded += piece
+  }
+  return {folded, map}
+}
+
+/** Folded, de-duplicated search terms; an empty query yields no terms. */
 export function tokenizeSearchQuery(query: string): string[] {
-  return [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))]
+  return [...new Set(foldSearchText(query).split(/\s+/).filter(Boolean))]
 }
 
 export type SearchSnippet = {
@@ -37,12 +58,19 @@ const SNIPPET_MAX_LENGTH = 220
  */
 export function buildSearchSnippet(text: string, terms: string[]): SearchSnippet | undefined {
   if (!text || terms.length === 0) return undefined
-  const lowered = text.toLowerCase()
+  const {folded, map} = foldWithMap(text)
   let best: {start: number; length: number} | undefined
-  for (const term of terms) {
-    const at = lowered.indexOf(term)
+  for (const rawTerm of terms) {
+    const term = foldSearchText(rawTerm)
+    if (!term) continue
+    const at = folded.indexOf(term)
     if (at === -1) continue
-    if (!best || at < best.start) best = {start: at, length: term.length}
+    // Map back to original offsets so highlighting lands on the real
+    // (diacritic-carrying) characters, including trailing combining marks.
+    const start = map[at] ?? 0
+    let end = (map[at + term.length - 1] ?? start) + 1
+    while (end < text.length && /[\u0300-\u036f]/.test(text[end] ?? '')) end += 1
+    if (!best || start < best.start) best = {start, length: end - start}
   }
   if (!best) return undefined
   let start = Math.max(0, best.start - SNIPPET_CONTEXT)
@@ -50,7 +78,13 @@ export function buildSearchSnippet(text: string, terms: string[]): SearchSnippet
   // Expand to word boundaries so the excerpt never starts or ends mid-word.
   while (start > 0 && !/\s/.test(text[start - 1] ?? '')) start -= 1
   while (end < text.length && !/\s/.test(text[end] ?? '')) end += 1
-  if (end - start > SNIPPET_MAX_LENGTH) end = start + SNIPPET_MAX_LENGTH
+  if (end - start > SNIPPET_MAX_LENGTH) {
+    // A very long unbroken token can expand the window far past the cap;
+    // re-centre on the match so the cap never cuts the match itself out.
+    const cap = Math.max(SNIPPET_MAX_LENGTH, best.length)
+    start = Math.max(0, Math.min(best.start - Math.floor((cap - best.length) / 2), text.length - cap))
+    end = Math.min(text.length, start + cap)
+  }
   const raw = text.slice(start, end)
   const trimmedLeading = raw.length - raw.trimStart().length
   const excerpt = raw.trim()
@@ -78,15 +112,16 @@ export type SearchableNoteFields = {
 export function scoreSearchMatch(fields: SearchableNoteFields, terms: string[]): number {
   if (terms.length === 0) return 0
   const haystacks = {
-    title: fields.title.toLowerCase(),
-    tags: fields.tags.toLowerCase(),
-    folder: fields.folderName.toLowerCase(),
-    body: fields.body.toLowerCase(),
-    properties: fields.properties.toLowerCase(),
-    attachments: fields.attachments.toLowerCase(),
+    title: foldSearchText(fields.title),
+    tags: foldSearchText(fields.tags),
+    folder: foldSearchText(fields.folderName),
+    body: foldSearchText(fields.body),
+    properties: foldSearchText(fields.properties),
+    attachments: foldSearchText(fields.attachments),
   }
   let score = 0
-  for (const term of terms) {
+  for (const rawTerm of terms) {
+    const term = foldSearchText(rawTerm)
     let termScore = 0
     if (haystacks.title.includes(term)) termScore += 10
     if (haystacks.tags.includes(term)) termScore += 5
@@ -146,7 +181,7 @@ export function projectNoteForSearch(
       favourite: note.favourite,
       sensitive: note.sensitive === true,
       hasAttachment: attachmentNames.length > 0 || Boolean(note.attachmentIds?.length),
-      attachmentNames: note.sensitive && !options.includeSensitiveBody ? [] : attachmentNames,
+      attachmentNames: note.deletedAt || (note.sensitive && !options.includeSensitiveBody) ? [] : attachmentNames,
       contentFormat: note.contentFormat ?? 'blocks-v1',
       wordCount: countableBody === undefined ? undefined : countWords(countableBody),
       characterCount: countableBody === undefined ? undefined : countCharacters(countableBody),
@@ -168,7 +203,7 @@ export function projectFolderForSearch(folder: VaultFolderRecord, accountId: str
     title: folder.name,
     tags: [],
     status: 'active',
-    sourceVersion: Date.parse(folder.updatedAt),
+    sourceVersion: Number.isFinite(Date.parse(folder.updatedAt)) ? Date.parse(folder.updatedAt) : 0,
     metadata: {
       moduleId: 'digital.modula.vault-notes',
       parentFolderId: folder.parentFolderId,
