@@ -130,3 +130,25 @@ describe('store search with ranking and snippets', () => {
     expect(projectNoteForSearch(deleted, 'acct-1', undefined, [], {query: 'gone'}).metadata.snippet).toBeUndefined()
   })
 })
+
+describe('diacritic-insensitive search (2026-12-14)', () => {
+  it('finds Romanian diacritics from a plain query, offsets on the real text', () => {
+    expect(tokenizeSearchQuery('Învăț ȘCOALĂ')).toEqual(['invat', 'scoala'])
+    const snippet = buildSearchSnippet('Mergem la Școală mâine dimineață.', ['scoala'])
+    expect(snippet).toBeDefined()
+    expect(snippet!.text.slice(snippet!.matchStart, snippet!.matchStart + snippet!.matchLength)).toBe('Școală')
+    expect(scoreSearchMatch({...FIELDS, title: 'Învățare', body: 'x'}, ['invat'])).toBeGreaterThan(0)
+  })
+  it('never caps the match itself out of a snippet', () => {
+    const body = `${'x'.repeat(500)}needle${'y'.repeat(500)}`
+    const snippet = buildSearchSnippet(body, ['needle'])
+    expect(snippet!.text.slice(snippet!.matchStart, snippet!.matchStart + snippet!.matchLength)).toBe('needle')
+  })
+  it('withholds attachment names for deleted notes like the body', () => {
+    const vault = store()
+    const note = vault.createNote({title: 'Gone', document: createDocumentFromText('body'), idempotencyKey: 'del-att-1'})
+    const deleted = vault.softDeleteNote(note.id)
+    const attachment = {id: 'a1', noteId: note.id, name: 'secret.pdf'} as never
+    expect(projectNoteForSearch(deleted, 'acct-1', undefined, [attachment]).metadata.attachmentNames).toEqual([])
+  })
+})
