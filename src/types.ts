@@ -22,13 +22,38 @@ export type VaultDocumentBlockType =
   | 'audio-reference'
   | 'note-reference'
   | 'table'
+  | 'worksheet'
+  | 'typed-list'
 
-export type VaultInlineMarkType = 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code' | 'link' | 'note-reference'
+export type VaultInlineMarkType = 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code' | 'link' | 'note-reference' | 'record-reference'
+
+/** Modula's own cross-platform semantic reference kinds (find 452). A
+ * record-reference mark carries the real record ID, never just colour. */
+export type VaultRecordKind = 'mention' | 'task' | 'place' | 'module' | 'note'
+
+export type VaultWorksheetLocale = 'en-GB' | 'ro-RO'
+
+export type VaultTypedListKind = 'groceries' | 'packing'
+export type VaultTypedListSection = {id: string; name: string; custom?: boolean}
+export type VaultTypedListItem = {
+  id: string
+  text: string
+  sectionId: string
+  checked: boolean
+  placedBy: 'suggestion' | 'manual' | 'unsorted'
+}
+export type VaultTypedList = {
+  kind: VaultTypedListKind
+  sections: VaultTypedListSection[]
+  items: VaultTypedListItem[]
+}
 
 export type VaultInlineMark = {
   type: VaultInlineMarkType
   href?: string
   noteId?: string
+  recordKind?: VaultRecordKind
+  recordId?: string
 }
 
 export type VaultDocumentInline = {
@@ -55,6 +80,10 @@ export type VaultDocumentBlock = {
   inlines?: VaultDocumentInline[]
   columns?: string[]
   rows?: string[][]
+  /** Worksheet source lines, kept verbatim; results are always recomputed. */
+  lines?: string[]
+  locale?: VaultWorksheetLocale
+  list?: VaultTypedList
 }
 
 export type VaultStructuredDocument = {
