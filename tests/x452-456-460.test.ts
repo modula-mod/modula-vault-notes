@@ -44,6 +44,30 @@ describe('452 semantic rich text', () => {
     expect(plainTextProjection(post)).toContain('the task')
     expect(validateStructuredDocument(post).valid).toBe(true)
   })
+  it('stray private fields on an allowed block never travel (review regression)', () => {
+    const dirty = {schemaVersion: '1.0.0', blocks: [
+      {id: 'p', type: 'paragraph', text: 'hello', targetNoteId: 'secret-note',
+        attachmentId: 'secret-attachment', sourceRef: 'secret-source',
+        lines: ['rent = 1200'], locale: 'en-GB', url: 'https://example.com',
+        list: {kind: 'groceries', sections: [{id: 's', name: 'S'}], items: []},
+        columns: ['a'], rows: [['b']], items: ['x'], checked: [true], level: 1,
+        unknownField: 'secret-unknown'},
+      {id: 'h', type: 'heading', text: 'Title', level: 2, targetNoteId: 'secret-note'},
+      {id: 'i', type: 'image-reference', attachmentId: 'img-1', alt: 'A cat',
+        targetNoteId: 'secret-note', lines: ['x = 1']},
+    ]} as unknown as VaultStructuredDocument
+    for (const surface of ['post', 'long-form', 'vault-note'] as const) {
+      const clean = sanitiseForSurface(dirty, surface)
+      expect(clean.blocks[0]).toEqual({id: 'p', type: 'paragraph', text: 'hello'})
+      expect(clean.blocks[1]).toEqual({id: 'h', type: 'heading', text: 'Title', level: 2})
+      expect(clean.blocks[2]).toEqual({id: 'i', type: 'image-reference', attachmentId: 'img-1', alt: 'A cat'})
+      expect(JSON.stringify(clean)).not.toContain('secret-')
+    }
+  })
+  it('prototype names are unknown functions, not callables', () => {
+    expect(evaluateWorksheet(['constructor(1)', '__proto__(1)', 'toString(1)']).map(r => r.error))
+      .toEqual(['UNKNOWN_FUNCTION', 'UNKNOWN_FUNCTION', 'UNKNOWN_FUNCTION'])
+  })
   it('vault-note keeps everything valid', () => {
     expect(sanitiseForSurface(doc, 'vault-note').blocks.map(b => b.type))
       .toEqual(['paragraph', 'worksheet', 'checklist'])

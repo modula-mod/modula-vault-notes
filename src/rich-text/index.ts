@@ -77,6 +77,80 @@ function sanitiseInlines(inlines: VaultDocumentInline[] | undefined, surface: Ri
   })
 }
 
+
+/**
+ * Per-type field allowlists. A block is rebuilt from only the fields its
+ * type legitimately carries, so stray or unknown fields — a paragraph
+ * smuggling targetNoteId, worksheet lines, a typed list, an attachment
+ * or source reference — can never travel to another surface. Nested
+ * worksheet/list data is deep-copied field by field for the same reason.
+ */
+function sanitiseBlock(block: VaultDocumentBlock, surface: RichTextSurface): VaultDocumentBlock {
+  const clean: VaultDocumentBlock = {id: block.id, type: block.type}
+  const text = () => { if (typeof block.text === 'string') clean.text = block.text }
+  const title = () => { if (typeof block.title === 'string') clean.title = block.title }
+  const inlines = () => { if (block.inlines) clean.inlines = sanitiseInlines(block.inlines, surface) }
+  const items = () => { if (Array.isArray(block.items)) clean.items = [...block.items] }
+  const url = () => { if (safeUrl(block.url)) clean.url = block.url }
+  const reference = () => {
+    if (typeof block.attachmentId === 'string' && RECORD_ID_PATTERN.test(block.attachmentId)) clean.attachmentId = block.attachmentId
+    if (typeof block.sourceRef === 'string' && RECORD_ID_PATTERN.test(block.sourceRef)) clean.sourceRef = block.sourceRef
+    if (typeof block.mimeType === 'string') clean.mimeType = block.mimeType
+    if (typeof block.alt === 'string') clean.alt = block.alt
+    title()
+  }
+  switch (block.type) {
+    case 'paragraph': case 'quote': text(); inlines(); break
+    case 'heading':
+      text(); inlines()
+      if (block.level === 1 || block.level === 2 || block.level === 3) clean.level = block.level
+      break
+    case 'bullet-list': case 'numbered-list': items(); break
+    case 'checklist':
+      items()
+      if (Array.isArray(block.checked)) clean.checked = [...block.checked]
+      break
+    case 'code':
+      text()
+      if (typeof block.language === 'string') clean.language = block.language
+      break
+    case 'divider': break
+    case 'callout': text(); title(); inlines(); break
+    case 'link-preview': url(); title(); text(); break
+    case 'image-reference': case 'file-reference': reference(); break
+    case 'audio-reference':
+      reference()
+      if (typeof block.durationMs === 'number') clean.durationMs = block.durationMs
+      break
+    case 'note-reference':
+      if (typeof block.targetNoteId === 'string' && RECORD_ID_PATTERN.test(block.targetNoteId)) clean.targetNoteId = block.targetNoteId
+      title()
+      break
+    case 'table':
+      if (Array.isArray(block.columns)) clean.columns = [...block.columns]
+      if (Array.isArray(block.rows)) clean.rows = block.rows.map(row => [...row])
+      break
+    case 'worksheet':
+      if (Array.isArray(block.lines)) clean.lines = [...block.lines]
+      if (block.locale === 'en-GB' || block.locale === 'ro-RO') clean.locale = block.locale
+      break
+    case 'typed-list':
+      if (block.list) clean.list = {
+        kind: block.list.kind,
+        sections: block.list.sections.map(section => ({
+          id: section.id, name: section.name,
+          ...(section.custom === undefined ? {} : {custom: section.custom}),
+        })),
+        items: block.list.items.map(item => ({
+          id: item.id, text: item.text, sectionId: item.sectionId,
+          checked: item.checked, placedBy: item.placedBy,
+        })),
+      }
+      break
+  }
+  return clean
+}
+
 /**
  * Paste/import sanitising for a surface. A block the surface cannot hold
  * becomes a paragraph of its plain text (a worksheet keeps expression and
@@ -95,10 +169,7 @@ export function sanitiseForSurface(
       const text = plainTextProjection({schemaVersion: '1.0.0', blocks: [block]})
       return text === '' ? [] : [{id: block.id, type: 'paragraph' as const, text}]
     }
-    const clean: VaultDocumentBlock = {...block}
-    if (clean.url !== undefined && !safeUrl(clean.url)) delete clean.url
-    if (block.inlines) clean.inlines = sanitiseInlines(block.inlines, surface)
-    return [clean]
+    return [sanitiseBlock(block, surface)]
   })
   return {schemaVersion: '1.0.0', blocks}
 }

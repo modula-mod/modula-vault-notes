@@ -139,7 +139,8 @@ class Parser {
     if (token.kind === 'name') {
       this.at += 1
       if (this.eatOp('(')) {
-        const fn = FUNCTIONS[token.value.toLowerCase()]
+        const name = token.value.toLowerCase()
+        const fn = Object.hasOwn(FUNCTIONS, name) ? FUNCTIONS[name] : undefined
         if (!fn) throw new WorksheetError('UNKNOWN_FUNCTION')
         const args = [this.expression()]
         while (this.eatOp(';')) args.push(this.expression())
