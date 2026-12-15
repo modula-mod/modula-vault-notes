@@ -14,7 +14,10 @@
  * - A provider answer about a different identifier is a mismatch, not a
  *   result (false matches must not flag or clear a source).
  * - A warning never silently blocks: deliberate citation stays possible
- *   with an explicit confirmation, which is recorded.
+ *   with an explicit confirmation; the caller must record that choice.
+ * - Absence is not clearance: not-checked, check-failed and
+ *   no-record-found never erase a known retraction, correction or
+ *   expression of concern, even from a different or narrower dataset.
  * - Checks carry the identifier only — never note text, titles or identity.
  */
 
@@ -79,6 +82,25 @@ export function sourceIdentifier(s: SavedSource): { type: 'doi' | 'pmid'; value:
   return pmid ? { type: 'pmid', value: pmid } : null
 }
 
+/** Only an https notice link may reach a surface. */
+function validNoticeUrl(raw?: string): string | undefined {
+  if (!raw) return undefined
+  try {
+    const url = new URL(raw)
+    return url.protocol === 'https:' ? url.toString() : undefined
+  } catch { return undefined }
+}
+
+/** Accept a real calendar date, optionally with an ISO time. */
+function validNoticeDate(raw?: string): string | undefined {
+  if (!raw) return undefined
+  const m = /^(\d{4})-(\d{2})-(\d{2})(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/.exec(raw)
+  if (!m) return undefined
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
+  const real = d.getUTCFullYear() === Number(m[1]) && d.getUTCMonth() === Number(m[2]) - 1 && d.getUTCDate() === Number(m[3])
+  return real && !Number.isNaN(Date.parse(raw)) ? raw : undefined
+}
+
 export async function checkSource(
   s: SavedSource,
   provider: LicensedStatusProvider | null,
@@ -88,7 +110,7 @@ export async function checkSource(
   if (!identifier) {
     return { kind: 'not-checked', reason: 'No DOI or PMID, so this source has not been checked. That is not a clean bill of health.' }
   }
-  if (!provider || !provider.licence.trim()) {
+  if (!provider || !provider.licence.trim() || !provider.name.trim() || !provider.coverage.trim()) {
     return { kind: 'not-checked', identifier, reason: 'No licensed status dataset is connected, so this source has not been checked.' }
   }
   let answer
@@ -109,7 +131,7 @@ export async function checkSource(
   const reason = answer.kind === 'no-record-found'
     ? `No retraction or correction record in ${provider.name} (${provider.coverage}). Coverage is not complete, so this is not proof the source is sound.`
     : `${provider.name} records this source as ${answer.kind.replace(/-/g, ' ')}.`
-  return { kind: answer.kind, identifier, provider: provider.name, checkedAt: now(), noticeDate: answer.noticeDate, noticeUrl: answer.noticeUrl, reason }
+  return { kind: answer.kind, identifier, provider: provider.name, checkedAt: now(), noticeDate: validNoticeDate(answer.noticeDate), noticeUrl: validNoticeUrl(answer.noticeUrl), reason }
 }
 
 export interface CitationDecision {
@@ -130,13 +152,29 @@ export function citationDecision(status: SourceStatus, confirmedDespiteWarning =
   }
 }
 
-/** Append-only status history; a failed check never erases a known flag. */
+/** Append-only status history; absence never erases a known flag. */
 export function applyStatus(history: SourceStatus[], next: SourceStatus): SourceStatus[] {
   return [...history, next]
 }
+
+const isFlag = (s: SourceStatus) =>
+  s.kind === 'retracted' || s.kind === 'corrected' || s.kind === 'expression-of-concern'
+
+/**
+ * Fail-safe current status. A known retraction, correction or expression
+ * of concern is never erased by not-checked (for example the dataset was
+ * disconnected), by a failed check, or by no-record-found — absence in a
+ * different or narrower dataset is not clearance. Only a later positive
+ * licensed record can change one flag to another. Likewise, disconnecting
+ * a dataset does not erase an earlier completed check.
+ */
 export function currentStatus(history: SourceStatus[]): SourceStatus {
-  for (let i = history.length - 1; i >= 0; i--) {
-    if (history[i].kind !== 'check-failed') return history[i]
+  let current: SourceStatus | undefined
+  for (const next of history) {
+    if (!current || isFlag(next)) current = next
+    else if (next.kind === 'no-record-found' && !isFlag(current)) current = next
+    else if (next.kind === 'not-checked' && current.kind === 'check-failed') current = next
+    else if (next.kind === 'check-failed' && current.kind === 'check-failed') current = next
   }
-  return history[history.length - 1] ?? { kind: 'not-checked', reason: 'This source has not been checked.' }
+  return current ?? { kind: 'not-checked', reason: 'This source has not been checked.' }
 }

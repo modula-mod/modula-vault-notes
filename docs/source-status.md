@@ -13,11 +13,19 @@ named dataset with stated coverage); retracted / corrected /
 expression-of-concern where licensed data supports them; a provider answer
 about a different identifier is a mismatch; checks carry the identifier
 only, never note text or identity; citation warns and allows deliberate
-citation with explicit confirmation, recorded; append-only history where a
-failed check never erases a known flag.
+citation with explicit confirmation (the core returns
+`deliberateDespiteWarning`; recording that choice is owed by the caller);
+append-only, fail-safe history where `not-checked`, a failed check and
+`no-record-found` never erase a known retraction, correction or expression
+of concern. Absence in a different or narrower dataset is not clearance;
+only a later positive licensed record can change one flag to another.
+Blank provider name/coverage is refused, and notice links must be https
+with a real calendar date.
 
 Owed before anyone sees this: a licensed dataset decision (licence,
 coverage, attribution), a host/server check path with privacy-preserving
 batching and caching, the saved-sources collection and screens, alerts,
-review, and device proof. Nothing here is published or downloadable as a
+review, an explicit product decision on whether citing a never-checked
+source should warn (today the core allows it without a warning), and
+device proof. Nothing here is published or downloadable as a
 feature.

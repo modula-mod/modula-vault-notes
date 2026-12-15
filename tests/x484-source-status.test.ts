@@ -49,4 +49,40 @@ describe('find 484 source status', () => {
     expect(currentStatus(applyStatus([flagged], failed)).kind).toBe('retracted')
     expect(currentStatus([]).kind).toBe('not-checked')
   })
+  it('disconnecting the dataset never erases a known retraction', async () => {
+    const flagged = await checkSource(src, provider('retracted'))
+    const disconnected = await checkSource(src, null)
+    const current = currentStatus(applyStatus([flagged], disconnected))
+    expect(disconnected.kind).toBe('not-checked')
+    expect(current.kind).toBe('retracted')
+    expect(citationDecision(current).allowed).toBe(false)
+    expect(citationDecision(current).warning).toMatch(/retracted/)
+  })
+  it('absence in a narrower dataset never clears a known flag', async () => {
+    for (const kind of ['retracted', 'expression-of-concern', 'corrected']) {
+      const flagged = await checkSource(src, provider(kind))
+      const narrower = { ...provider('no-record-found'), name: 'Narrower Dataset', coverage: 'one publisher only' }
+      const absent = await checkSource(src, narrower)
+      expect(currentStatus([flagged, absent]).kind).toBe(kind)
+      expect(currentStatus([flagged, absent, await checkSource(src, null)]).kind).toBe(kind)
+    }
+  })
+  it('a later positive licensed record can update a flag', async () => {
+    const concern = await checkSource(src, provider('expression-of-concern'))
+    const retracted = await checkSource(src, provider('retracted'))
+    expect(currentStatus([concern, retracted]).kind).toBe('retracted')
+  })
+  it('blank provider name or coverage is refused', async () => {
+    expect((await checkSource(src, { ...provider('retracted'), name: ' ' })).kind).toBe('not-checked')
+    expect((await checkSource(src, { ...provider('retracted'), coverage: '' })).kind).toBe('not-checked')
+  })
+  it('unsafe notice links and impossible dates are dropped', async () => {
+    const p = provider('retracted')
+    p.lookup = async (req) => ({ identifier: req, kind: 'retracted', noticeDate: '2026-02-30', noticeUrl: 'javascript:alert(1)' })
+    const s = await checkSource(src, p)
+    expect(s.noticeDate).toBeUndefined(); expect(s.noticeUrl).toBeUndefined()
+    p.lookup = async (req) => ({ identifier: req, kind: 'retracted', noticeDate: '2026-01-02', noticeUrl: 'https://example.org/notice' })
+    const ok = await checkSource(src, p)
+    expect(ok.noticeDate).toBe('2026-01-02'); expect(ok.noticeUrl).toBe('https://example.org/notice')
+  })
 })
