@@ -2,6 +2,8 @@
 
 ## Unreleased — next development (not a release, version unchanged)
 
+- Document model gains semantic record references with per-surface paste sanitising (452), deterministic worksheet lines with note-scoped variables in en-GB/ro-RO (456), and self-sorting typed lists with per-identity on-device corrections (460). Logic and validation only: the declarative host does not render these yet, so nothing in the UI claims them. See docs/semantic-text-worksheet-lists.md.
+
 - Search is now relevance-ranked with match snippets: multi-word queries match every term wherever it occurs (AND, not one adjacent substring), title matches rank above tag/folder matches, which rank above body matches, and each result carries a `snippet` excerpt around the best match with `snippetMatchStart` / `snippetMatchLength` offsets for host highlighting. An explicit sort still wins over relevance so cursor pagination over a caller-chosen order stays stable. Snippets follow the same privacy rule as the body — withheld for deleted notes and for sensitive notes unless their body is opted in.
 - Checklist progress and reading time are now computed and projected: `checklistProgress` (done/total over checklist blocks) and `readingTimeMinutes` (200 words per minute, one-minute floor) join word/character counts in search metadata under the same privacy rule.
 - Search results now show folder, word count, and reading time, and the Search screen gains the filter control every other collection already has (tag, folder, property, attachment state, dates, pinned, favourite, archive state).

@@ -1,5 +1,7 @@
 import {createHash} from 'node:crypto'
-import type {VaultDocumentBlock, VaultDocumentBlockType, VaultInlineMarkType, VaultStructuredDocument} from '../types.js'
+import type {VaultDocumentBlock, VaultDocumentBlockType, VaultInlineMarkType, VaultStructuredDocument, VaultTypedList} from '../types.js'
+import {worksheetPlainText} from '../worksheet/index.js'
+import {typedListPlainText} from '../typed-lists/index.js'
 
 const BLOCK_TYPES = new Set<VaultDocumentBlockType>([
   'paragraph',
@@ -17,8 +19,10 @@ const BLOCK_TYPES = new Set<VaultDocumentBlockType>([
   'audio-reference',
   'note-reference',
   'table',
+  'worksheet',
+  'typed-list',
 ])
-const INLINE_MARKS = new Set<VaultInlineMarkType>(['bold', 'italic', 'underline', 'strikethrough', 'code', 'link', 'note-reference'])
+const INLINE_MARKS = new Set<VaultInlineMarkType>(['bold', 'italic', 'underline', 'strikethrough', 'code', 'link', 'note-reference', 'record-reference'])
 const MAX_BLOCKS = 500
 const MAX_BLOCK_TEXT = 20_000
 const MAX_DOCUMENT_BYTES = 250_000
@@ -68,6 +72,8 @@ export function validateStructuredDocument(input: unknown): VaultDocumentValidat
 export function plainTextProjection(document: VaultStructuredDocument): string {
   return document.blocks.map(block => {
     if (block.type === 'divider') return ''
+    if (block.type === 'worksheet') return worksheetPlainText(block.lines ?? [], block.locale ?? 'en-GB')
+    if (block.type === 'typed-list') return block.list ? typedListPlainText(block.list) : ''
     if (block.type === 'table') return [block.columns ?? [], ...(block.rows ?? [])].flat().join('\t')
     if (block.items?.length) return block.items.join('\n')
     if (block.inlines?.length) return block.inlines.map(item => item.text).join('')
@@ -161,6 +167,11 @@ function validateBlock(input: unknown, index: number, seen: Set<string>, issues:
   if (block.type === 'table' && (!block.columns || !block.rows)) issues.push(`BLOCK_${index}_INCOMPLETE_TABLE`)
   if (block.type === 'note-reference' && !block.targetNoteId) issues.push(`BLOCK_${index}_MISSING_NOTE_REFERENCE`)
   if (['image-reference', 'file-reference', 'audio-reference'].includes(String(block.type)) && !block.attachmentId && !block.sourceRef) issues.push(`BLOCK_${index}_MISSING_ATTACHMENT_REFERENCE`)
+  if (block.type === 'worksheet') {
+    if (!Array.isArray(block.lines) || block.lines.length > 200 || !block.lines.every(line => typeof line === 'string' && line.length <= 500)) issues.push(`BLOCK_${index}_INVALID_WORKSHEET_LINES`)
+    if (block.locale !== undefined && !['en-GB', 'ro-RO'].includes(block.locale)) issues.push(`BLOCK_${index}_INVALID_WORKSHEET_LOCALE`)
+  }
+  if (block.type === 'typed-list' && !validTypedList(block.list)) issues.push(`BLOCK_${index}_INVALID_TYPED_LIST`)
   if (block.inlines !== undefined) {
     if (!Array.isArray(block.inlines) || block.inlines.length > 1000) issues.push(`BLOCK_${index}_INVALID_INLINES`)
     else {
@@ -179,10 +190,11 @@ function validateBlock(input: unknown, index: number, seen: Set<string>, issues:
             issues.push(`BLOCK_${index}_INLINE_${inlineIndex}_UNKNOWN_MARK`)
             continue
           }
-          const candidate = mark as {type?: VaultInlineMarkType; href?: string; noteId?: string}
+          const candidate = mark as {type?: VaultInlineMarkType; href?: string; noteId?: string; recordKind?: string; recordId?: string}
           if (!INLINE_MARKS.has(candidate.type as VaultInlineMarkType)) issues.push(`BLOCK_${index}_INLINE_${inlineIndex}_UNKNOWN_MARK`)
           if (candidate.type === 'link' && !safeUrl(candidate.href)) issues.push(`BLOCK_${index}_INLINE_${inlineIndex}_UNSAFE_LINK`)
           if (candidate.type === 'note-reference' && (typeof candidate.noteId !== 'string' || !ID_PATTERN.test(candidate.noteId))) issues.push(`BLOCK_${index}_INLINE_${inlineIndex}_INVALID_NOTE_REFERENCE`)
+          if (candidate.type === 'record-reference' && (!['mention', 'task', 'place', 'module', 'note'].includes(String(candidate.recordKind)) || typeof candidate.recordId !== 'string' || !/^[A-Za-z0-9._:-]{1,180}$/.test(candidate.recordId))) issues.push(`BLOCK_${index}_INLINE_${inlineIndex}_INVALID_RECORD_REFERENCE`)
         }
       }
     }
@@ -204,3 +216,23 @@ function depth(value: unknown, level = 0): number {
   return Math.max(level, ...Object.values(value as Record<string, unknown>).map(child => depth(child, level + 1)))
 }
 
+
+function validTypedList(list: VaultTypedList | undefined): boolean {
+  if (!list || typeof list !== 'object' || !['groceries', 'packing'].includes(list.kind)) return false
+  if (!Array.isArray(list.sections) || list.sections.length < 1 || list.sections.length > 50) return false
+  const sectionIds = new Set<string>()
+  for (const section of list.sections) {
+    if (!section || typeof section.id !== 'string' || !ID_PATTERN.test(section.id) || sectionIds.has(section.id)) return false
+    if (typeof section.name !== 'string' || section.name.trim() === '' || section.name.length > 120) return false
+    sectionIds.add(section.id)
+  }
+  if (!Array.isArray(list.items) || list.items.length > 500) return false
+  const itemIds = new Set<string>()
+  return list.items.every(item => {
+    if (!item || typeof item.id !== 'string' || !ID_PATTERN.test(item.id) || itemIds.has(item.id)) return false
+    itemIds.add(item.id)
+    return typeof item.text === 'string' && item.text.trim() !== '' && item.text.length <= 500
+      && sectionIds.has(item.sectionId) && typeof item.checked === 'boolean'
+      && ['suggestion', 'manual', 'unsorted'].includes(item.placedBy)
+  })
+}
