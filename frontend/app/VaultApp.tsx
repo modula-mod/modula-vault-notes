@@ -24,6 +24,7 @@ import {settingsScreen} from "../screens/SettingsScreen";
 import {tagScreen} from "../screens/TagScreen";
 import {newTagScreen, editTagScreen} from "../screens/TagEditorScreens";
 import {tagsScreen} from "../screens/TagsScreen";
+import {useTemplateScreen} from "../screens/UseTemplateScreen";
 import {templatesScreen} from "../screens/TemplatesScreen";
 
 export const vaultScreens = [
@@ -46,6 +47,7 @@ export const vaultScreens = [
   tagScreen,
   editTagScreen,
   templatesScreen,
+  useTemplateScreen,
   dailyNoteScreen,
   revisionHistoryScreen,
   revisionDetailScreen,

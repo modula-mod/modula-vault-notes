@@ -7,7 +7,7 @@ export function TemplateCard({template, createAction}: {template: BindingRef; cr
         <Text binding={template} valuePath="name" accessibility={{role: "header"}} />
         <Text binding={template} valuePath="description" />
         <Metadata binding={template} valuePath="category" />
-        <Button label="Create note from template" action={createAction} />
+        <Button label="Use template" binding={template} action={createAction} />
       </Stack>
     </RecordRow>
   );

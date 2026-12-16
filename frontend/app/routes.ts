@@ -23,6 +23,7 @@ export const vaultRoutes = [
   route(VAULT_PATHS.tag, "tag"),
   route(VAULT_PATHS.editTag, "editTag", {presentation: "sheet"}),
   route(VAULT_PATHS.templates, "templates"),
+  route(VAULT_PATHS.useTemplate, "useTemplate", {presentation: "sheet"}),
   route(VAULT_PATHS.daily, "daily"),
   route(VAULT_PATHS.attachments, "attachments"),
   route(VAULT_PATHS.savedSearches, "savedSearches"),

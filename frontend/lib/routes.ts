@@ -20,6 +20,7 @@ export const VAULT_PATHS = {
   tag: "/tag/:tagId",
   editTag: "/tag/:tagId/edit",
   templates: "/templates",
+  useTemplate: "/template/:templateId/use",
   daily: "/daily",
   attachments: "/attachments",
   savedSearches: "/saved-searches",
