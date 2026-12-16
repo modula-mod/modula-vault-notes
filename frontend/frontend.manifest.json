@@ -842,7 +842,7 @@
     ]
   },
   "productId": "digital.modula.vault-notes",
-  "releaseVersion": "2.1.0-rc.7",
+  "releaseVersion": "2.1.0-rc.8",
   "routes": [
     {
       "path": "/",

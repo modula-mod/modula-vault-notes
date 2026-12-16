@@ -41,6 +41,8 @@ jobs:
         working-directory: modula-product-standard
       - run: pnpm install --frozen-lockfile
         working-directory: modula-vault-notes
+      - run: pnpm preview:verify
+        working-directory: modula-vault-notes
       - run: pnpm verify
         working-directory: modula-vault-notes
       - run: git diff --exit-code -- frontend/frontend.manifest.json modula.product.json

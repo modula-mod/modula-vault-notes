@@ -3,7 +3,7 @@
   "moduleId": "digital.modula.vault-notes",
   "name": "Vault Notes",
   "description": "Offline-capable Vault Notes core with governed extension points and no embedded optional add-ons.",
-  "version": "2.1.0-rc.7",
+  "version": "2.1.0-rc.8",
   "publisher": {
     "publisherId": "modula",
     "displayName": "Modula",
@@ -14,8 +14,8 @@
     "repository": "modula-mod/modula-vault-notes",
     "commit": "2e11ca0c41c0e534c39349eef89ed4977f560a7d",
     "manifestPath": "module.manifest.json",
-    "releaseTag": "vault-notes-v2.1.0-rc.7",
-    "releaseAssetName": "modula-vault-notes-2.1.0-rc.7.tgz"
+    "releaseTag": "vault-notes-v2.1.0-rc.8",
+    "releaseAssetName": "modula-vault-notes-2.1.0-rc.8.tgz"
   },
   "license": {
     "status": "firstParty",
@@ -652,7 +652,7 @@
     "executionMode": "declarative"
   },
   "integrity": {
-    "manifestSha256": "9ce1c4bcd1f3aebbe5d3873156eedda05c8043f49486510786466e8eef2ef099"
+    "manifestSha256": "0de38fda93022713f5765d9339dbeb9de0249c342e423ee3332740e4c5a0f1be"
   },
   "extensions": {
     "marketplace": {
@@ -702,8 +702,8 @@
         ],
         "source": {
           "provider": "github-release",
-          "tag": "vault-notes-v2.1.0-rc.7",
-          "asset": "modula-vault-notes-2.1.0-rc.7.tgz"
+          "tag": "vault-notes-v2.1.0-rc.8",
+          "asset": "modula-vault-notes-2.1.0-rc.8.tgz"
         }
       }
     },
@@ -785,7 +785,7 @@
     "marketplace": "2.1.0"
   },
   "extensionProduct": {
-    "version": "2.1.0-rc.7",
+    "version": "2.1.0-rc.8",
     "kind": "module",
     "targets": [],
     "extensionPoints": [

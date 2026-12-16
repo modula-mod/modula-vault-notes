@@ -1,6 +1,11 @@
 # Changelog
 
-## 2.1.0-rc.7 (candidate)
+## 2.1.0-rc.8 (candidate)
+
+- Include a separate downloadable package with the declarative frontend, icon, record schemas and licence. Check the inventory and the archive against the release before publication.
+- Keep the same note actions, data schema and permission requests as rc.7.
+
+## 2.1.0-rc.7 (private candidate)
 
 - Review a template’s title and body before creating a separate note. Replace any date placeholders during review.
 - Use the device date for the daily note and open the note returned by the governed action.

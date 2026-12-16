@@ -5,7 +5,7 @@
   "identity": {
     "id": "digital.modula.vault-notes",
     "kind": "module",
-    "version": "2.1.0-rc.7",
+    "version": "2.1.0-rc.8",
     "displayName": "Vault Notes",
     "slug": "vault-notes",
     "subtitle": "Your private knowledge space.",
@@ -37,11 +37,11 @@
   },
   "release": {
     "channel": "beta",
-    "notes": "Vault Notes 2.1.0-rc.7 lets you review a template before creating a note and opens today’s note through a versioned action. Beta candidate pending signing and device review.",
+    "notes": "Vault Notes 2.1.0-rc.8 includes a downloadable content package and lets you review a template before creating a note and opens today’s note through a versioned action. Beta candidate pending signing and device review.",
     "builder": "modula-product-release",
     "provenance": {
-      "manifestSha256": "53aec0a9e34ccab92298cc6b79a21a124659c0d218795a07f935ec03769b2bd4",
-      "frontendSha256": "eab8ed5cc1f5d23ca6e7b24f1f2f840f004ba3242f380b4740658d6ac277dd58",
+      "manifestSha256": "4a7be28bba58a1d9bc74c8b707ed434d3a39217942be31478b74c1acd4dab9a0",
+      "frontendSha256": "35ba8078a940f42726536e894ec34a7a56051a6596f4f6256c7faaf500275c22",
       "sourceCommit": "2e11ca0c41c0e534c39349eef89ed4977f560a7d",
       "frontendCommit": "2e11ca0c41c0e534c39349eef89ed4977f560a7d"
     }
@@ -76,12 +76,12 @@
     "screenshots": [
       {
         "role": "product.screenshot",
-        "path": "assets/screenshots/notes-web-preview-rc7.png",
+        "path": "assets/screenshots/notes-web-preview-rc8.png",
         "mediaType": "image/png",
         "width": 1440,
         "height": 900,
-        "sha256": "e709f5bd2f52c1691059c5f35a9e786e334ef64c8806d3e368446965475b2975",
-        "alt": "Vault Notes rc.7 web preview with sample notes, the editor and note properties"
+        "sha256": "34ac83b48442d6bc5b583fa0ad813284bb53d50b5005478d5de643891bfdeb85",
+        "alt": "Vault Notes rc.8 web preview with sample notes, the editor and note properties"
       },
       {
         "role": "product.screenshot",
@@ -167,7 +167,7 @@
     "artifact": {
       "path": "frontend/frontend.manifest.json",
       "mediaType": "application/vnd.modula.frontend+json",
-      "sha256": "eab8ed5cc1f5d23ca6e7b24f1f2f840f004ba3242f380b4740658d6ac277dd58",
+      "sha256": "35ba8078a940f42726536e894ec34a7a56051a6596f4f6256c7faaf500275c22",
       "schemaVersion": "1.0.0",
       "entryView": "home"
     }
@@ -531,5 +531,26 @@
     {
       "model": "free"
     }
-  ]
+  ],
+  "distribution": {
+    "schema": "modula.package.1",
+    "category": "module",
+    "artifact": {
+      "path": "distribution/module-content.tgz",
+      "mediaType": "application/gzip",
+      "sha256": "075fdd2071b265ca2b23a0c410560495644523907e9cc2ae1113012fbbfa8c3f",
+      "compressedSizeBytes": 192823,
+      "installedSizeEstimateBytes": 341135
+    },
+    "minimumHostVersion": ">=1.1.0",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "dependencies": [],
+    "requiredCapabilities": [],
+    "cachePolicy": "retain-while-owned",
+    "sharing": "account-private"
+  }
 }
