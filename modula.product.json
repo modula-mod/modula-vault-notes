@@ -24,7 +24,7 @@
   },
   "source": {
     "repository": "modula-mod/modula-vault-notes",
-    "commit": "8c5ca915de021b6e30b7ee904b73f7795fac429a",
+    "commit": "2e11ca0c41c0e534c39349eef89ed4977f560a7d",
     "manifestPath": "modula.product.json",
     "provider": "github"
   },
@@ -40,10 +40,10 @@
     "notes": "Vault Notes 2.1.0-rc.7 lets you review a template before creating a note and opens today’s note through a versioned action. Beta candidate pending signing and device review.",
     "builder": "modula-product-release",
     "provenance": {
-      "manifestSha256": "9da4959bca9123df9b9756f89251bcb3d4f23488da32180ae48d55301d1a58ea",
+      "manifestSha256": "53aec0a9e34ccab92298cc6b79a21a124659c0d218795a07f935ec03769b2bd4",
       "frontendSha256": "eab8ed5cc1f5d23ca6e7b24f1f2f840f004ba3242f380b4740658d6ac277dd58",
-      "sourceCommit": "8c5ca915de021b6e30b7ee904b73f7795fac429a",
-      "frontendCommit": "8c5ca915de021b6e30b7ee904b73f7795fac429a"
+      "sourceCommit": "2e11ca0c41c0e534c39349eef89ed4977f560a7d",
+      "frontendCommit": "2e11ca0c41c0e534c39349eef89ed4977f560a7d"
     }
   },
   "security": {
