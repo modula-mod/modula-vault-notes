@@ -5,7 +5,7 @@
   "identity": {
     "id": "digital.modula.vault-notes",
     "kind": "module",
-    "version": "2.1.0-rc.6",
+    "version": "2.1.0-rc.8",
     "displayName": "Vault Notes",
     "slug": "vault-notes",
     "subtitle": "Your private knowledge space.",
@@ -24,7 +24,7 @@
   },
   "source": {
     "repository": "modula-mod/modula-vault-notes",
-    "commit": "fff46b0acd2421ba4446ff9603040476fb793174",
+    "commit": "ad1e6045d6abd5622b2f6ba0b2a28832461783da",
     "manifestPath": "modula.product.json",
     "provider": "github"
   },
@@ -37,13 +37,13 @@
   },
   "release": {
     "channel": "beta",
-    "notes": "Vault Notes 2.1.0-rc.6 renders Share on the open note, makes restore the Trash row action, and states host filter limits on the Folder, Tag, History, and Saved Searches screens. Signed QA and founder visual review remain required before stable release.",
+    "notes": "Vault Notes 2.1.0-rc.8 includes a downloadable content package and lets you review a template before creating a note and opens today’s note through a versioned action. Beta candidate pending signing and device review.",
     "builder": "modula-product-release",
     "provenance": {
-      "manifestSha256": "01be2b042b6b9279444136e1a28da0adfe27e9475ef91f25cc587d455009d535",
-      "frontendSha256": "74a82d7d64eb5ea857b706f0ffff3530fccc131d90e5035ee6347722dbae83e1",
-      "sourceCommit": "fff46b0acd2421ba4446ff9603040476fb793174",
-      "frontendCommit": "fff46b0acd2421ba4446ff9603040476fb793174"
+      "manifestSha256": "a7e9b53264a9fa116a9a54996a5ab23f937886c2a5d0e3b7017fc38a9cec131e",
+      "frontendSha256": "35ba8078a940f42726536e894ec34a7a56051a6596f4f6256c7faaf500275c22",
+      "sourceCommit": "ad1e6045d6abd5622b2f6ba0b2a28832461783da",
+      "frontendCommit": "ad1e6045d6abd5622b2f6ba0b2a28832461783da"
     }
   },
   "security": {
@@ -74,6 +74,15 @@
       "alt": "Vault Notes cover: a floating folded ivory page with teal ink over a deep midnight field"
     },
     "screenshots": [
+      {
+        "role": "product.screenshot",
+        "path": "assets/screenshots/notes-web-preview-rc8.png",
+        "mediaType": "image/png",
+        "width": 1440,
+        "height": 900,
+        "sha256": "34ac83b48442d6bc5b583fa0ad813284bb53d50b5005478d5de643891bfdeb85",
+        "alt": "Vault Notes rc.8 web preview with sample notes, the editor and note properties"
+      },
       {
         "role": "product.screenshot",
         "path": "assets/screenshots/notes-home.png",
@@ -158,7 +167,7 @@
     "artifact": {
       "path": "frontend/frontend.manifest.json",
       "mediaType": "application/vnd.modula.frontend+json",
-      "sha256": "74a82d7d64eb5ea857b706f0ffff3530fccc131d90e5035ee6347722dbae83e1",
+      "sha256": "35ba8078a940f42726536e894ec34a7a56051a6596f4f6256c7faaf500275c22",
       "schemaVersion": "1.0.0",
       "entryView": "home"
     }
@@ -505,8 +514,9 @@
     "highContrast": true
   },
   "localization": {
-    "defaultLocale": "en",
+    "defaultLocale": "en-GB",
     "locales": [
+      "en-GB",
       "en"
     ]
   },
@@ -521,5 +531,26 @@
     {
       "model": "free"
     }
-  ]
+  ],
+  "distribution": {
+    "schema": "modula.package.1",
+    "category": "module",
+    "artifact": {
+      "path": "distribution/module-content.tgz",
+      "mediaType": "application/gzip",
+      "sha256": "075fdd2071b265ca2b23a0c410560495644523907e9cc2ae1113012fbbfa8c3f",
+      "compressedSizeBytes": 192823,
+      "installedSizeEstimateBytes": 341135
+    },
+    "minimumHostVersion": ">=1.1.0",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "dependencies": [],
+    "requiredCapabilities": [],
+    "cachePolicy": "retain-while-owned",
+    "sharing": "account-private"
+  }
 }

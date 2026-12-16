@@ -8,7 +8,7 @@ describe("Vault route registration", () => {
       "/note/:noteId/history/:revisionId", "/search", "/pinned", "/recent", "/favourites",
       "/archived", "/trash", "/folders", "/folders/new", "/folder/:folderId", "/folder/:folderId/edit",
       "/tags", "/tags/new", "/tag/:tagId", "/tag/:tagId/edit",
-      "/templates", "/daily", "/attachments", "/saved-searches", "/graph", "/settings",
+      "/templates", "/template/:templateId/use", "/daily", "/attachments", "/saved-searches", "/graph", "/settings",
     ]);
     expect(artifact.entry).toBe("home");
   });

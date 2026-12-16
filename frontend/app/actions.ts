@@ -1,7 +1,4 @@
-import {
-  attachToNoteAction,
-  pickAttachmentAction,
-} from "../features/attachments/attachment-actions";
+import {pickAttachmentAction} from "../features/attachments/attachment-actions";
 import {
   attachmentCommand,
   boldCommand,
@@ -75,7 +72,7 @@ import {
   updateNoteAction,
 } from "../features/notes/actions";
 import {editPropertiesAction} from "../features/properties/property-actions";
-import {createDailyNoteAction, createFromTemplateAction} from "../features/templates/template-actions";
+import {createDailyNoteAction, createFromTemplateAction, reviewTemplateAction} from "../features/templates/template-actions";
 import {saveSettingsAction} from "../screens/SettingsScreen";
 
 export const vaultActions = [
@@ -138,10 +135,10 @@ export const vaultActions = [
   calloutCommand,
   tableCommand,
   editPropertiesAction,
+  reviewTemplateAction,
   createFromTemplateAction,
   createDailyNoteAction,
   pickAttachmentAction,
-  attachToNoteAction,
   restoreRevisionAction,
   summarizeAction,
   rewriteAction,

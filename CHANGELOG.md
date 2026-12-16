@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.0-rc.8 (candidate)
+
+- Include a separate downloadable package with the declarative frontend, icon, record schemas and licence. Check the inventory and the archive against the release before publication.
+- Keep the same note actions, data schema and permission requests as rc.7.
+
+## 2.1.0-rc.7 (private candidate)
+
+- Review a template’s title and body before creating a separate note. Replace any date placeholders during review.
+- Use the device date for the daily note and open the note returned by the governed action.
+- Keep attachments on the note editor’s existing media control.
+
 ## Unreleased — next development (not a release, version unchanged)
 
 - Search is now relevance-ranked with match snippets: multi-word queries match every term wherever it occurs (AND, not one adjacent substring), title matches rank above tag/folder matches, which rank above body matches, and each result carries a `snippet` excerpt around the best match with `snippetMatchStart` / `snippetMatchLength` offsets for host highlighting. An explicit sort still wins over relevance so cursor pagination over a caller-chosen order stays stable. Snippets follow the same privacy rule as the body — withheld for deleted notes and for sensitive notes unless their body is opted in.

@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto'
 import {execFileSync, spawnSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import {basename, join, resolve} from 'node:path'
+import {contentPath, verifyContent} from './module-content.mjs'
 import {manifestChecksum} from '@modula/module-standard'
 import {validateModulaModuleManifest} from '@modula/module-validator'
 
@@ -112,6 +113,7 @@ export function verifyReleaseTree({root, verifyGit = true}) {
   const frontendBytes = readFileSync(join(absoluteRoot, 'frontend/frontend.manifest.json'))
   const facts = assertReleaseManifests({packageJson, product, standard, greenfield, frontendBytes})
 
+  verifyContent(absoluteRoot, product, readFileSync(join(absoluteRoot, contentPath)))
   if (verifyGit) {
     assertGitReleaseState(absoluteRoot, facts.sourceCommit)
   }
@@ -137,6 +139,7 @@ export function inspectPackedRelease(archivePath) {
     'package/modula.module.json',
     'package/module.manifest.json',
     'package/frontend/frontend.manifest.json',
+    'package/' + contentPath,
   ]) {
     assert(inventory.files.has(expected), 'ARCHIVE_CONTENT_MISSING', `packed archive does not contain ${expected}`)
   }
@@ -147,8 +150,16 @@ export function inspectPackedRelease(archivePath) {
   const standardBytes = readArchiveMember(absoluteArchive, 'package/modula.module.json')
   const greenfieldBytes = readArchiveMember(absoluteArchive, 'package/module.manifest.json')
   const frontendBytes = readArchiveMember(absoluteArchive, 'package/frontend/frontend.manifest.json')
+  const deviceBytes = readArchiveMember(absoluteArchive, 'package/' + contentPath)
   const packageJson = parseJson(packageJsonBytes, 'package/package.json')
   const product = parseJson(productBytes, 'package/modula.product.json')
+  assert(
+    product.distribution?.artifact?.path === contentPath &&
+      product.distribution.artifact.sha256 === sha256(deviceBytes) &&
+      product.distribution.artifact.compressedSizeBytes === deviceBytes.length,
+    'DEVICE_CONTENT_MISMATCH',
+    'packed device content differs from modula.product.json',
+  )
   const standard = parseJson(standardBytes, 'package/modula.module.json')
   const greenfield = parseJson(greenfieldBytes, 'package/module.manifest.json')
   const facts = assertReleaseManifests({packageJson, product, standard, greenfield, frontendBytes})
@@ -187,6 +198,7 @@ export function verifyPackedRelease({archivePath, provenance, root}) {
 
   if (root) {
     const absoluteRoot = resolve(root)
+    verifyContent(absoluteRoot, packed.product, readArchiveMember(resolve(archivePath), 'package/' + contentPath))
     const head = git(absoluteRoot, ['rev-parse', 'HEAD'])
     assert(head === releaseCommit, 'RELEASE_COMMIT_MISMATCH', 'provenance release commit is not the packed checkout HEAD')
     assertGitCommitAvailable(absoluteRoot, releaseCommit, 'release')

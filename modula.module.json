@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.1.0",
   "standardVersion": "2.1.0",
-  "moduleVersion": "2.1.0-rc.6",
+  "moduleVersion": "2.1.0-rc.8",
   "manifestSchemaVersion": "2.1.0",
   "dataSchemaVersion": "1.0.0",
   "id": "digital.modula.vault-notes",
@@ -4378,7 +4378,7 @@
   },
   "release": {
     "repository": "modula-mod/modula-vault-notes",
-    "commitSha": "fff46b0acd2421ba4446ff9603040476fb793174",
+    "commitSha": "ad1e6045d6abd5622b2f6ba0b2a28832461783da",
     "checksum": "0a26d6fd117ef8778479390e5dbcf2c0dbe4d269ccd80947dc3f48cc3663e10a",
     "licenseEvidence": [
       "LICENSE",
@@ -4464,7 +4464,7 @@
     "marketplace": "2.1.0"
   },
   "extensionProduct": {
-    "version": "2.1.0-rc.6",
+    "version": "2.1.0-rc.8",
     "kind": "module",
     "targets": [],
     "extensionPoints": [
@@ -4651,7 +4651,7 @@
   },
   "versioning": {
     "version": "2.1.0",
-    "moduleVersion": "2.1.0-rc.6",
+    "moduleVersion": "2.1.0-rc.8",
     "standardVersion": "2.1.0",
     "schemaVersion": "1.0.0",
     "manifestVersion": "2.1.0",

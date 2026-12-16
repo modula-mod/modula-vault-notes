@@ -20,12 +20,12 @@ generic record persistence and declarative module host rendering.
 - module ID: `digital.modula.vault-notes`
 - publisher: Modula
 - slug: `vault-notes`
-- module version: `2.1.0-rc.6`
+- module version: `2.1.0-rc.8`
 - product standard: MPS 1.0 (`modula.product.json` is canonical)
 - standard version: `2.1.0`
 - manifest schema version: `2.1.0`
 - data schema version: `1.0.0`
-- release identity: `vault-notes-v2.1.0-rc.6`
+- release identity: `vault-notes-v2.1.0-rc.8`
 - product-owned frontend source: typed TSX compiled to a validated artifact (immutable release lines; earlier tags are never mutated)
 
 Legacy module ID `modula.vault-notes` is a migration alias only. It must not
@@ -38,6 +38,12 @@ Legacy source `modula-mod/modula-module-vault-notes` is archive/redirect only.
 Vault Notes 2.1 preserves the 1.8 document and data-schema contract while adding templates, daily notes, typed properties, stable references and backlinks, deterministic related notes, graph data, attachment metadata, revision restore, saved searches, richer filters, portable import/export, sensitive-note policy, and generic local-intelligence requests. The product frontend adds pinned and recent collections, folder and tag lifecycle routes, and the candidate settings surface. Optional AI is supplied by separate governed capabilities; core Vault does not execute a provider or send note content remotely.
 
 GreenField sync, record sharing, media binding, reverse references, immutable history/restore, generic search, settings, functions, and inter-module action limits are platform contracts consumed by this candidate. Generic widgets and device-local intelligence execution remain host capabilities; when absent they fail closed without a Vault-specific backend branch.
+
+## Device package
+
+The outer release contains `distribution/module-content.tgz`. The app downloads that inner archive using the verified package plan. It contains only the compiled frontend, the icon, JSON schemas, a licence and their SHA-256 inventory. The frontend keeps its own host capability requirements. Notes and attachments stay out of both archives.
+
+When preparing a new release, run `pnpm content:build` after updating the version. Review the content and manifest changes before binding the source commit. Normal verification reads the checked-in archive and refuses drift. Publish the outer release and its provenance together. Keep the inner archive inside the release.
 
 ## Verification
 

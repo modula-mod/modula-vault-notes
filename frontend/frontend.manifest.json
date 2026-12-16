@@ -541,28 +541,92 @@
       "label": "Edit typed properties"
     },
     {
-      "family": "function.invoke",
-      "functionId": "digital.modula.vault-notes.function.note.create",
-      "id": "createFromTemplate",
-      "input": {
-        "defaults": {
-          "requireReview": true,
-          "source": "template"
-        }
-      },
-      "inputBinding": "templates",
-      "label": "Create from template"
+      "family": "route.open",
+      "id": "reviewTemplate",
+      "label": "Use template",
+      "recordParam": "templateId",
+      "route": "/template/:templateId/use"
     },
     {
       "family": "function.invoke",
-      "functionId": "digital.modula.vault-notes.function.note.create-daily",
-      "id": "createDailyNote",
-      "input": {
-        "defaults": {
-          "idempotent": true,
-          "source": "daily-route"
+      "functionInvoke": {
+        "contractVersion": "1",
+        "functionId": "digital.modula.vault-notes.function.note.create",
+        "functionVersion": "1.0.0",
+        "inputBindings": [
+          {
+            "source": {
+              "fieldId": "titlePattern",
+              "kind": "formField"
+            },
+            "target": "title"
+          },
+          {
+            "source": {
+              "fieldId": "document",
+              "kind": "formField"
+            },
+            "target": "document"
+          },
+          {
+            "source": {
+              "kind": "idempotencyKey"
+            },
+            "target": "idempotencyKey"
+          }
+        ],
+        "onSuccess": {
+          "kind": "route.open",
+          "route": "/note/:noteId",
+          "routeParams": [
+            {
+              "name": "noteId",
+              "source": {
+                "field": "id",
+                "kind": "outputField"
+              }
+            }
+          ]
         }
       },
+      "id": "createFromTemplate",
+      "label": "Create note"
+    },
+    {
+      "family": "function.invoke",
+      "functionInvoke": {
+        "contractVersion": "1",
+        "functionId": "digital.modula.vault-notes.function.note.create-daily",
+        "functionVersion": "1.0.0",
+        "inputBindings": [
+          {
+            "source": {
+              "kind": "localDate"
+            },
+            "target": "date"
+          },
+          {
+            "source": {
+              "kind": "idempotencyKey"
+            },
+            "target": "idempotencyKey"
+          }
+        ],
+        "onSuccess": {
+          "kind": "route.open",
+          "route": "/note/:noteId",
+          "routeParams": [
+            {
+              "name": "noteId",
+              "source": {
+                "field": "id",
+                "kind": "outputField"
+              }
+            }
+          ]
+        }
+      },
+      "id": "createDailyNote",
       "label": "Open today’s note"
     },
     {
@@ -583,13 +647,6 @@
       "label": "Choose attachment"
     },
     {
-      "family": "function.invoke",
-      "functionId": "digital.modula.vault-notes.function.note.attach",
-      "id": "attachToNote",
-      "inputBinding": "attachmentForm",
-      "label": "Attach to note"
-    },
-    {
       "confirm": true,
       "family": "record.restore",
       "id": "restoreRevision",
@@ -608,7 +665,7 @@
           "operation": "intelligence.summarize"
         }
       },
-      "label": "Summarize"
+      "label": "Summarise"
     },
     {
       "capability": "ui.local-intelligence@1",
@@ -785,7 +842,7 @@
     ]
   },
   "productId": "digital.modula.vault-notes",
-  "releaseVersion": "2.1.0-rc.6",
+  "releaseVersion": "2.1.0-rc.8",
   "routes": [
     {
       "path": "/",
@@ -876,6 +933,11 @@
     {
       "path": "/templates",
       "viewId": "templates"
+    },
+    {
+      "path": "/template/:templateId/use",
+      "presentation": "sheet",
+      "viewId": "useTemplate"
     },
     {
       "path": "/daily",
@@ -1594,7 +1656,7 @@
                       }
                     ],
                     "collapsible": true,
-                    "text": "Organize",
+                    "text": "Organise",
                     "type": "section"
                   }
                 ],
@@ -1749,7 +1811,7 @@
                       }
                     ],
                     "collapsible": true,
-                    "text": "Organize",
+                    "text": "Organise",
                     "type": "section"
                   }
                 ],
@@ -3885,8 +3947,9 @@
                             "valuePath": "category"
                           },
                           {
-                            "action": "createFromTemplate",
-                            "text": "Create note from template",
+                            "action": "reviewTemplate",
+                            "binding": "templates",
+                            "text": "Use template",
                             "type": "button"
                           }
                         ],
@@ -3951,6 +4014,112 @@
         }
       },
       "title": "Templates"
+    },
+    {
+      "bindings": [
+        {
+          "id": "template",
+          "recordIdParam": "templateId",
+          "recordType": "template",
+          "source": "record.detail"
+        },
+        {
+          "id": "templateReview",
+          "source": "installation"
+        }
+      ],
+      "id": "useTemplate",
+      "kind": "form",
+      "root": {
+        "children": [
+          {
+            "action": "openHome",
+            "text": "Notes",
+            "type": "button"
+          },
+          {
+            "text": "Edit the copy and replace any date placeholders. The original template stays unchanged.",
+            "type": "text"
+          },
+          {
+            "accessibility": {
+              "label": "Review new note",
+              "role": "form"
+            },
+            "action": "createFromTemplate",
+            "children": [
+              {
+                "children": [
+                  {
+                    "binding": "templateReview",
+                    "field": {
+                      "id": "titlePattern",
+                      "label": "Note title",
+                      "required": true,
+                      "type": "text",
+                      "validation": {
+                        "maxLength": 240
+                      }
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "templateReview",
+                    "field": {
+                      "capability": "ui.richText@1",
+                      "id": "document",
+                      "label": "Body",
+                      "placeholder": "Start writing",
+                      "presentation": "documentBody",
+                      "type": "richText"
+                    },
+                    "type": "field"
+                  }
+                ],
+                "layout": {
+                  "direction": "vertical",
+                  "gap": "regular"
+                },
+                "type": "stack"
+              }
+            ],
+            "type": "section"
+          }
+        ],
+        "text": "Review new note",
+        "type": "section"
+      },
+      "states": {
+        "error": {
+          "accessibility": {
+            "role": "status"
+          },
+          "text": "Could not open this template or create the note.",
+          "type": "errorState"
+        },
+        "loading": {
+          "accessibility": {
+            "role": "status"
+          },
+          "text": "Opening template",
+          "type": "loadingState"
+        },
+        "offline": {
+          "accessibility": {
+            "role": "status"
+          },
+          "text": "Reconnect to create a note from this template.",
+          "type": "errorState"
+        },
+        "permissionDenied": {
+          "accessibility": {
+            "role": "status"
+          },
+          "text": "You need access to the template and permission to create notes.",
+          "type": "errorState"
+        }
+      },
+      "title": "Review new note"
     },
     {
       "id": "daily",

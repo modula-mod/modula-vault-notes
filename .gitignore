@@ -5,3 +5,4 @@ release/*
 .DS_Store
 *.tgz
 !release/modula-vault-notes-1.1.0.tgz
+!distribution/module-content.tgz
