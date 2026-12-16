@@ -19,7 +19,7 @@ export function IntelligenceMenu({note}: {note: BindingRef}) {
         <Metadata binding={intelligence} valuePath="status" accessibility={{label: "Local intelligence capability status"}} />
         <Metadata binding={note} valuePath="intelligencePolicy" accessibility={{label: "Note intelligence policy"}} />
         <Text text={LOCAL_ONLY_NOTICE} accessibility={{role: "status"}} />
-        <Button label="Summarize" action={summarizeAction} />
+        <Button label="Summarise" action={summarizeAction} />
         <Button label="Rewrite" action={rewriteAction} />
         <Button label="Extract tasks for review" action={extractTasksAction} />
         <Button label="Suggest tags" action={suggestTagsAction} />

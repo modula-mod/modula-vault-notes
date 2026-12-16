@@ -9,7 +9,7 @@ export function Editor({form, saveAction, attachAction, showAttachment}: {form: 
         <Field binding={form} field={NOTE_TITLE_FIELD} />
         <Field binding={form} field={NOTE_BODY_FIELD} />
         {showAttachment ? (
-          <Section title="Organize" collapsible>
+          <Section title="Organise" collapsible>
             <Field binding={form} field={NOTE_FOLDER_FIELD} />
             <Field binding={form} field={NOTE_TAGS_FIELD} />
             <Field binding={form} field={PINNED_FIELD} />
@@ -17,7 +17,7 @@ export function Editor({form, saveAction, attachAction, showAttachment}: {form: 
             <Button label="Attach file" action={attachAction} />
           </Section>
         ) : (
-          <Section title="Organize" collapsible>
+          <Section title="Organise" collapsible>
             <Field binding={form} field={NOTE_FOLDER_FIELD} />
             <Field binding={form} field={NOTE_TAGS_FIELD} />
             <Field binding={form} field={PINNED_FIELD} />

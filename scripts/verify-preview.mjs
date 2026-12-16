@@ -11,6 +11,7 @@ const checks = [
   [artifact.productId === 'digital.modula.vault-notes', 'compiled artifact has canonical product identity'],
   [packageJson.version === '2.1.0-rc.7', 'package has the verified 2.1.0-rc.7 release identity'],
   [artifact.releaseVersion === packageJson.version, 'compiled artifact matches the package release identity'],
+  [js.includes(`const expectedReleaseVersion = '${packageJson.version}'`), 'preview accepts the packaged release version'],
   [artifact.routes.length === 27 && artifact.views.length === 27, 'compiled artifact exposes 27 routes and 27 views'],
   [html.includes('/preview/app.js') && html.includes('/preview/styles.css'), 'preview loads local assets only'],
   [js.includes("fetch('/frontend/frontend.manifest.json'"), 'preview verifies the compiled MPS artifact'],

@@ -665,7 +665,7 @@
           "operation": "intelligence.summarize"
         }
       },
-      "label": "Summarize"
+      "label": "Summarise"
     },
     {
       "capability": "ui.local-intelligence@1",
@@ -1656,7 +1656,7 @@
                       }
                     ],
                     "collapsible": true,
-                    "text": "Organize",
+                    "text": "Organise",
                     "type": "section"
                   }
                 ],
@@ -1811,7 +1811,7 @@
                       }
                     ],
                     "collapsible": true,
-                    "text": "Organize",
+                    "text": "Organise",
                     "type": "section"
                   }
                 ],
