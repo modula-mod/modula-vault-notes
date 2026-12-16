@@ -42,11 +42,11 @@ function reachableRoutePaths(): Set<string> {
 }
 
 describe("compiled route reachability", () => {
-  it("reaches all 26 declared routes through rendered route.open controls", () => {
+  it("reaches all 27 declared routes through rendered route.open controls", () => {
     const reached = reachableRoutePaths();
     const missing = artifact.routes.filter(route => !reached.has(route.path)).map(route => route.path);
-    expect(artifact.routes).toHaveLength(26);
-    expect(reached.size).toBe(26);
+    expect(artifact.routes).toHaveLength(27);
+    expect(reached.size).toBe(27);
     expect(missing).toEqual([]);
   });
 
